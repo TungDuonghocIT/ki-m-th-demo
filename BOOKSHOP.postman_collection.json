@@ -1,0 +1,1967 @@
+{
+  "info": {
+    "_postman_id": "f114e9c2-91d2-48f0-a0da-9dc88a713b0b",
+    "name": "BOOKSHOP - Use Case Acceptance Tests",
+    "description": "Bộ kiểm thử tuần tự cho 14 Use Case trong đặc tả BOOKSHOP. Ứng dụng dùng Spring MVC/Thymeleaf và HttpSession; phần lớn endpoint trả HTML hoặc redirect, không phải JSON REST. Dùng Postman cookie jar mặc định để duy trì JSESSIONID. Mặc định baseUrl là http://localhost:8081. Chỉ chạy trên H2 test có dữ liệu mẫu hoặc một database test riêng: flow tạo user/đơn hàng, cập nhật trạng thái đơn, và tạo/xóa dữ liệu danh mục/sách kiểm thử. Với H2 in-memory, khởi động lại ứng dụng để nạp lại dữ liệu mẫu trước lần chạy tiếp theo. Tài khoản mẫu: admin/admin123; sách mẫu #1 và danh mục mẫu #1.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8081"
+    },
+    {
+      "key": "testUsername",
+      "value": ""
+    },
+    {
+      "key": "testPassword",
+      "value": "BookshopTest123!"
+    },
+    {
+      "key": "adminUsername",
+      "value": "admin"
+    },
+    {
+      "key": "adminPassword",
+      "value": "admin123"
+    },
+    {
+      "key": "bookId",
+      "value": "1"
+    },
+    {
+      "key": "outOfStockBookId",
+      "value": "4"
+    },
+    {
+      "key": "categoryId",
+      "value": "1"
+    },
+    {
+      "key": "orderId",
+      "value": ""
+    },
+    {
+      "key": "createdCategoryName",
+      "value": ""
+    },
+    {
+      "key": "createdCategoryId",
+      "value": ""
+    },
+    {
+      "key": "createdBookId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "UC-01 - Đăng ký tài khoản",
+      "item": [
+        {
+          "name": "Mở biểu mẫu đăng ký",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/auth/register"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Hiển thị biểu mẫu đăng ký', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.text()).to.include('name=\"confirmPassword\"');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Từ chối thiếu trường bắt buộc",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "username",
+                  "value": "pm_missing_field",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "password123",
+                  "type": "text"
+                },
+                {
+                  "key": "confirmPassword",
+                  "value": "password123",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": "{{baseUrl}}/auth/register"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Thiếu fullname bị từ chối', function () {",
+                  "  pm.response.to.have.status(400);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Đăng ký user mới",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('testUsername', 'pm_test_' + Date.now());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Đăng ký chuyển hướng sang đăng nhập', function () {",
+                  "  pm.response.to.have.status(302);",
+                  "  pm.expect(pm.response.headers.get('Location')).to.include('/auth/login?success=true');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "username",
+                  "value": "{{testUsername}}",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "{{testPassword}}",
+                  "type": "text"
+                },
+                {
+                  "key": "confirmPassword",
+                  "value": "{{testPassword}}",
+                  "type": "text"
+                },
+                {
+                  "key": "fullname",
+                  "value": "Postman Test User",
+                  "type": "text"
+                },
+                {
+                  "key": "email",
+                  "value": "postman@example.test",
+                  "type": "text"
+                },
+                {
+                  "key": "phone",
+                  "value": "0900000000",
+                  "type": "text"
+                },
+                {
+                  "key": "address",
+                  "value": "Địa chỉ kiểm thử",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": "{{baseUrl}}/auth/register"
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "Từ chối mật khẩu xác nhận không khớp",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "username",
+                  "value": "pm_mismatch_user",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "password123",
+                  "type": "text"
+                },
+                {
+                  "key": "confirmPassword",
+                  "value": "different123",
+                  "type": "text"
+                },
+                {
+                  "key": "fullname",
+                  "value": "Postman Invalid",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": "{{baseUrl}}/auth/register"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Hiển thị lỗi xác nhận mật khẩu', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.text()).to.include('Mật khẩu xác nhận không trùng khớp!');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Từ chối username đã tồn tại",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "username",
+                  "value": "khanhnd",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "password123",
+                  "type": "text"
+                },
+                {
+                  "key": "confirmPassword",
+                  "value": "password123",
+                  "type": "text"
+                },
+                {
+                  "key": "fullname",
+                  "value": "Duplicate User",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": "{{baseUrl}}/auth/register"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Không tạo username trùng lặp', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.text()).to.include('Tên đăng nhập đã tồn tại!');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "UC-02 - Đăng nhập",
+      "item": [
+        {
+          "name": "Từ chối thông tin đăng nhập sai",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "username",
+                  "value": "{{testUsername}}",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "wrong-password",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": "{{baseUrl}}/auth/login"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Thông báo thông tin đăng nhập không hợp lệ', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.text()).to.include('Tên đăng nhập hoặc mật khẩu không đúng!');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Đăng nhập user vừa đăng ký",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "username",
+                  "value": "{{testUsername}}",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "{{testPassword}}",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": "{{baseUrl}}/auth/login"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Đăng nhập user chuyển hướng về trang chủ', function () {",
+                  "  pm.response.to.have.status(302);",
+                  "  const location = pm.response.headers.get('Location') || '';",
+                  "  const redirectPath = new URL(location, pm.request.url.toString()).pathname;",
+                  "  pm.expect(redirectPath).to.eql('/');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "UC-04 - Trang chủ và danh mục",
+      "item": [
+        {
+          "name": "Xem trang chủ",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Trang chủ hiển thị danh sách sách', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.text()).to.include('BOOKSHOP');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Duyệt danh mục mẫu",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/category/{{categoryId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Danh mục hợp lệ trả về trang sách', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.text()).to.include('Văn học');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "UC-05 - Tìm kiếm sách",
+      "item": [
+        {
+          "name": "Tìm kiếm theo tiếng Việt có dấu",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/search?keyword=Nguyễn%20Nhật%20Ánh"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Tìm kiếm tác giả tiếng Việt', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.text()).to.include('Mắt Biếc');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Tìm kiếm không có kết quả",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/search?keyword=khong-co-sach-nay-987654"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Từ khóa không khớp vẫn trả trang kết quả', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "UC-06 - Chi tiết sách",
+      "item": [
+        {
+          "name": "Xem chi tiết sách mẫu",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/book/{{bookId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Chi tiết sách hiển thị thông tin và nút giỏ hàng', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.text()).to.include('Đắc Nhân Tâm');",
+                  "  pm.expect(pm.response.text()).to.include('Thêm vào giỏ');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Xem chi tiết sách hết hàng",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/book/{{outOfStockBookId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Sách hết hàng vẫn xem được chi tiết', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.text()).to.include('Tôi Thấy Hoa Vàng Trên Cỏ Xanh');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "UC-07 - Giỏ hàng",
+      "item": [
+        {
+          "name": "Xem giỏ hàng ban đầu",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/cart"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Giỏ hàng hiển thị', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.text()).to.include('Giỏ hàng');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Từ chối thêm sách đã hết hàng",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "bookId",
+                  "value": "{{outOfStockBookId}}",
+                  "type": "text"
+                },
+                {
+                  "key": "quantity",
+                  "value": "1",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": "{{baseUrl}}/cart/add"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Sách hết hàng không được thêm vào giỏ', function () {",
+                  "  pm.response.to.have.status(302);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "Xác nhận thông báo hết hàng",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/cart"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Giỏ hàng thông báo sách hết hàng', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.text()).to.include('hiện đã hết hàng');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Thêm số lượng vượt tồn kho - giới hạn về tồn kho",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "bookId",
+                  "value": "{{bookId}}",
+                  "type": "text"
+                },
+                {
+                  "key": "quantity",
+                  "value": "999",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": "{{baseUrl}}/cart/add"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Thêm sách chuyển hướng về giỏ hàng', function () {",
+                  "  pm.response.to.have.status(302);",
+                  "  pm.expect(pm.response.headers.get('Location')).to.include('/cart');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "Xác nhận giới hạn tồn kho",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/cart"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Giỏ hàng báo đã giới hạn số lượng', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.text()).to.include('giới hạn theo tồn kho');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cập nhật số lượng trong giỏ",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "bookId",
+                  "value": "{{bookId}}",
+                  "type": "text"
+                },
+                {
+                  "key": "quantity",
+                  "value": "3",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": "{{baseUrl}}/cart/update"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Cập nhật giỏ hàng chuyển hướng thành công', function () {",
+                  "  pm.response.to.have.status(302);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "Xóa sách khỏi giỏ",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "bookId",
+                  "value": "{{bookId}}",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": "{{baseUrl}}/cart/remove"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Xóa mặt hàng chuyển hướng về giỏ', function () {",
+                  "  pm.response.to.have.status(302);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "Thêm lại sách để đặt hàng",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "bookId",
+                  "value": "{{bookId}}",
+                  "type": "text"
+                },
+                {
+                  "key": "quantity",
+                  "value": "2",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": "{{baseUrl}}/cart/add"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Sách được thêm lại vào giỏ', function () {",
+                  "  pm.response.to.have.status(302);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "UC-08 - Đặt hàng",
+      "item": [
+        {
+          "name": "Mở trang thanh toán",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/order/checkout"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('User đã đăng nhập thấy biểu mẫu giao hàng', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.text()).to.include('name=\"fullname\"');",
+                  "  pm.expect(pm.response.text()).to.include('name=\"phone\"');",
+                  "  pm.expect(pm.response.text()).to.include('name=\"address\"');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Từ chối số điện thoại không hợp lệ",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "fullname",
+                  "value": "Postman Test User",
+                  "type": "text"
+                },
+                {
+                  "key": "phone",
+                  "value": "abc",
+                  "type": "text"
+                },
+                {
+                  "key": "address",
+                  "value": "Địa chỉ kiểm thử",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": "{{baseUrl}}/order/checkout"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Không tạo đơn với số điện thoại sai', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.text()).to.include('Số điện thoại không hợp lệ!');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Tạo đơn hàng hợp lệ",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "fullname",
+                  "value": "Postman Test User",
+                  "type": "text"
+                },
+                {
+                  "key": "phone",
+                  "value": "0900000000",
+                  "type": "text"
+                },
+                {
+                  "key": "address",
+                  "value": "Địa chỉ nhận hàng Postman",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": "{{baseUrl}}/order/checkout"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Đặt hàng thành công, trạng thái mặc định PENDING', function () {",
+                  "  pm.response.to.have.status(302);",
+                  "  const location = pm.response.headers.get('Location') || '';",
+                  "  const match = location.match(/\\/order\\/(\\d+)/);",
+                  "  pm.expect(match, 'Location phải trỏ tới chi tiết đơn hàng').to.not.be.null;",
+                  "  pm.collectionVariables.set('orderId', match[1]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "Không cho thanh toán khi giỏ đã trống",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/order/checkout"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Giỏ trống chuyển về giỏ hàng', function () {",
+                  "  pm.response.to.have.status(302);",
+                  "  pm.expect(pm.response.headers.get('Location')).to.include('/cart');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "UC-09 - Lịch sử và chi tiết đơn hàng",
+      "item": [
+        {
+          "name": "Xem lịch sử đơn hàng",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/order/history"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Lịch sử có đơn vừa tạo', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.text()).to.include('#' + pm.collectionVariables.get('orderId'));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Xem chi tiết đơn vừa tạo",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/order/{{orderId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Chi tiết đơn hiển thị người nhận và sách', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.text()).to.include('Postman Test User');",
+                  "  pm.expect(pm.response.text()).to.include('Đắc Nhân Tâm');",
+                  "  pm.expect(pm.response.text()).to.include('PENDING');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "UC-03 - Đăng xuất user",
+      "item": [
+        {
+          "name": "Hủy phiên user",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/auth/logout"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Đăng xuất chuyển hướng về trang chủ', function () {",
+                  "  pm.response.to.have.status(302);",
+                  "  const location = pm.response.headers.get('Location') || '';",
+                  "  const redirectPath = new URL(location, pm.request.url.toString()).pathname;",
+                  "  pm.expect(redirectPath).to.eql('/');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "Chặn user chưa đăng nhập khỏi lịch sử đơn",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/order/history"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Truy cập lịch sử khi chưa đăng nhập chuyển tới login', function () {",
+                  "  pm.response.to.have.status(302);",
+                  "  pm.expect(pm.response.headers.get('Location')).to.include('/auth/login');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "Chặn user chưa đăng nhập khỏi trang Admin",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/admin/dashboard"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Trang Admin yêu cầu đăng nhập', function () {",
+                  "  pm.response.to.have.status(302);",
+                  "  pm.expect(pm.response.headers.get('Location')).to.include('/auth/login');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "UC-10 - Quản lý danh mục (Admin)",
+      "item": [
+        {
+          "name": "Chặn truy cập dashboard khi chưa có quyền Admin",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/admin/dashboard"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Dashboard chuyển hướng khi chưa đăng nhập Admin', function () {",
+                  "  pm.response.to.have.status(302);",
+                  "  pm.expect(pm.response.headers.get('Location')).to.include('/auth/login');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "Đăng nhập Admin",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "username",
+                  "value": "{{adminUsername}}",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "{{adminPassword}}",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": "{{baseUrl}}/auth/login"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Admin đăng nhập vào dashboard', function () {",
+                  "  pm.response.to.have.status(302);",
+                  "  pm.expect(pm.response.headers.get('Location')).to.include('/admin/dashboard');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "Xem danh sách danh mục",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/admin/categories"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Admin xem danh sách danh mục', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.text()).to.include('Danh mục sách');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Tạo danh mục kiểm thử",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('createdCategoryName', 'Postman Category ' + Date.now());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Tạo danh mục chuyển hướng thành công', function () {",
+                  "  pm.response.to.have.status(302);",
+                  "  pm.expect(pm.response.headers.get('Location')).to.include('/admin/categories');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "name",
+                  "value": "{{createdCategoryName}}",
+                  "type": "text"
+                },
+                {
+                  "key": "description",
+                  "value": "Danh mục được tạo bởi Postman",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": "{{baseUrl}}/admin/categories/create"
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "Tìm ID danh mục vừa tạo",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/admin/categories"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Danh mục mới xuất hiện và lưu ID', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const name = pm.collectionVariables.get('createdCategoryName');",
+                  "  const rows = pm.response.text().match(/<tr[^>]*>[\\s\\S]*?<\\/tr>/g) || [];",
+                  "  const row = rows.find(function (html) { return html.includes(name); });",
+                  "  pm.expect(row, 'Không tìm thấy danh mục mới trong danh sách').to.exist;",
+                  "  const match = row.match(/categories\\/update\\/(\\d+)/);",
+                  "  pm.expect(match, 'Không tìm thấy link cập nhật danh mục').to.not.be.null;",
+                  "  pm.collectionVariables.set('createdCategoryId', match[1]);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cập nhật mô tả danh mục",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "name",
+                  "value": "{{createdCategoryName}}",
+                  "type": "text"
+                },
+                {
+                  "key": "description",
+                  "value": "Mô tả đã cập nhật từ Postman",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": "{{baseUrl}}/admin/categories/update/{{createdCategoryId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Cập nhật danh mục chuyển hướng thành công', function () {",
+                  "  pm.response.to.have.status(302);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "Xóa danh mục kiểm thử",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/admin/categories/delete/{{createdCategoryId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Xóa danh mục không còn sách', function () {",
+                  "  pm.response.to.have.status(302);",
+                  "  pm.expect(pm.response.headers.get('Location')).to.include('/admin/categories');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "Không xóa danh mục đang có sách",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/admin/categories/delete/{{categoryId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Danh mục đang được sách sử dụng vẫn tồn tại', function () {",
+                  "  pm.response.to.have.status(302);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "Xác nhận danh mục có sách vẫn tồn tại",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/admin/categories"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Danh mục Văn học vẫn còn trong danh sách', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.text()).to.include('Văn học');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "UC-11 - Quản lý sách (Admin)",
+      "item": [
+        {
+          "name": "Xem danh sách sách có phân trang",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/admin/books?page=0&size=5"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Danh sách sách admin hiển thị', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.text()).to.include('Quản lý sách');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Tạo sách qua JSON",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Postman Test Book\",\n  \"author\": \"Postman Author\",\n  \"categoryId\": {{categoryId}},\n  \"price\": 25000,\n  \"quantity\": 8,\n  \"description\": \"Sách tạo tự động trong bộ kiểm thử\"\n}"
+            },
+            "url": "{{baseUrl}}/admin/create"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Tạo sách trả về 201 và lưu ID', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.success).to.eql(true);",
+                  "  pm.expect(body.data.title).to.eql('Postman Test Book');",
+                  "  pm.collectionVariables.set('createdBookId', body.data.id);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Từ chối sách có giá không hợp lệ",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Invalid Price Book\",\n  \"author\": \"Postman Author\",\n  \"categoryId\": {{categoryId}},\n  \"price\": 0,\n  \"quantity\": 1\n}"
+            },
+            "url": "{{baseUrl}}/admin/create"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Giá bằng 0 bị từ chối', function () {",
+                  "  pm.response.to.have.status(400);",
+                  "  pm.expect(pm.response.json().success).to.eql(false);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Mở biểu mẫu sửa sách mới tạo",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/admin/books/edit/{{createdBookId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Biểu mẫu sửa sách hiển thị', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.text()).to.include('Postman Test Book');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cập nhật sách mới tạo",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "title",
+                  "value": "Postman Test Book Updated",
+                  "type": "text"
+                },
+                {
+                  "key": "author",
+                  "value": "Postman Author",
+                  "type": "text"
+                },
+                {
+                  "key": "categoryId",
+                  "value": "{{categoryId}}",
+                  "type": "text"
+                },
+                {
+                  "key": "price",
+                  "value": "26000",
+                  "type": "text"
+                },
+                {
+                  "key": "quantity",
+                  "value": "9",
+                  "type": "text"
+                },
+                {
+                  "key": "description",
+                  "value": "Đã cập nhật bằng Postman",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": "{{baseUrl}}/admin/books/edit/{{createdBookId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Cập nhật sách chuyển hướng thành công', function () {",
+                  "  pm.response.to.have.status(302);",
+                  "  pm.expect(pm.response.headers.get('Location')).to.include('/admin/books');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "Xóa sách kiểm thử",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/admin/books/delete/{{createdBookId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Sách chưa đặt trong đơn được xóa', function () {",
+                  "  pm.response.to.have.status(302);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "Không xóa sách đã có trong đơn hàng",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/admin/books/delete/{{bookId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Sách đã phát sinh đơn được giữ lại', function () {",
+                  "  pm.response.to.have.status(302);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "Kiểm tra sách đã đặt vẫn xem được",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/book/{{bookId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Sách có trong đơn không bị xóa', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.text()).to.include('Đắc Nhân Tâm');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "UC-12 - Quản lý khách hàng (Admin)",
+      "item": [
+        {
+          "name": "Tra cứu khách hàng dạng JSON",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/admin/customers?format=json&page=0&size=10"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Trả về danh sách khách hàng và phân trang', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.totalElements).to.be.above(0);",
+                  "  pm.expect(body.customers).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Tìm khách hàng theo username",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/admin/customers?format=json&keyword={{testUsername}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Tìm thấy user vừa đăng ký', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.customers.some(function (customer) { return customer.username === pm.collectionVariables.get('testUsername'); })).to.eql(true);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "UC-13 - Quản lý đơn hàng (Admin)",
+      "item": [
+        {
+          "name": "Xem danh sách đơn hàng",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/admin/orders"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Admin xem danh sách đơn', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.text()).to.include('Quản lý đơn hàng');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cập nhật trạng thái đơn sang SHIPPING",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "orderId",
+                  "value": "{{orderId}}",
+                  "type": "text"
+                },
+                {
+                  "key": "status",
+                  "value": "SHIPPING",
+                  "type": "text"
+                },
+                {
+                  "key": "format",
+                  "value": "json",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": "{{baseUrl}}/admin/orders/update-status"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Trạng thái đơn được cập nhật', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.success).to.eql(true);",
+                  "  pm.expect(body.orderId.toString()).to.eql(pm.collectionVariables.get('orderId'));",
+                  "  pm.expect(body.status).to.eql('SHIPPING');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Từ chối trạng thái đơn không hợp lệ",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "orderId",
+                  "value": "{{orderId}}",
+                  "type": "text"
+                },
+                {
+                  "key": "status",
+                  "value": "INVALID_STATUS",
+                  "type": "text"
+                },
+                {
+                  "key": "format",
+                  "value": "json",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": "{{baseUrl}}/admin/orders/update-status"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Trạng thái ngoài enum bị từ chối', function () {",
+                  "  pm.response.to.have.status(400);",
+                  "  pm.expect(pm.response.json().success).to.eql(false);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Xóa đơn kiểm thử sau khi xác nhận",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/admin/orders/delete/{{orderId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Đơn kiểm thử được xóa', function () {",
+                  "  pm.response.to.have.status(302);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "UC-14 - Dashboard và báo cáo",
+      "item": [
+        {
+          "name": "Xem dashboard KPI",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/admin/dashboard"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Dashboard hiển thị KPI', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.text()).to.include('Doanh thu');",
+                  "  pm.expect(pm.response.text()).to.include('Tổng số sách');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Kiểm tra metadata báo cáo JSON",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/admin/export-excel?format=json"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Metadata báo cáo có doanh thu và tên file', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.status).to.eql('SUCCESS');",
+                  "  pm.expect(body.fileName).to.eql('Bao_cao_doanh_thu_BOOKSHOP.xlsx');",
+                  "  pm.expect(body.excludedCancelledOrders).to.eql(true);",
+                  "  pm.expect(body.totalRevenue).to.eql(667000);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Tải báo cáo Excel",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/admin/export-excel"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Tải file .xlsx thành công', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.headers.get('Content-Type')).to.include('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');",
+                  "  pm.expect(pm.response.headers.get('Content-Disposition')).to.include('Bao_cao_doanh_thu_BOOKSHOP.xlsx');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "UC-03 - Đăng xuất Admin",
+      "item": [
+        {
+          "name": "Hủy phiên Admin",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/auth/logout"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Admin đăng xuất thành công', function () {",
+                  "  pm.response.to.have.status(302);",
+                  "  const location = pm.response.headers.get('Location') || '';",
+                  "  const redirectPath = new URL(location, pm.request.url.toString()).pathname;",
+                  "  pm.expect(redirectPath).to.eql('/');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        }
+      ]
+    }
+  ]
+}
