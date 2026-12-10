@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>BOOKSHOP | Nhà sách trực tuyến</title>
+    <link rel="stylesheet" th:href="@{/css/header.css}">
+    <link rel="stylesheet" th:href="@{/css/home.css}">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div th:replace="~{fragments/site :: header}"></div>
+<main class="container page-main">
+    <section class="home-hero">
+        <div>
+            <p class="eyebrow">MỞ RA MỘT THẾ GIỚI MỚI</p>
+            <h1>Mỗi cuốn sách<br>là một hành trình.</h1>
+            <p class="hero-copy">Tìm cuốn sách tiếp theo khiến bạn muốn đọc thêm một trang nữa.</p>
+            <a class="button button-dark" href="#sach-moi">Khám phá sách mới</a>
+        </div>
+        <div class="hero-stack" aria-hidden="true"><span>ĐỌC</span><span>ĐỂ</span><span>LỚN</span></div>
+    </section>
+
+    <section id="sach-moi" class="content-section">
+        <div class="section-heading">
+            <div><p class="eyebrow">VỪA LÊN KỆ</p><h2>Sách mới nhất</h2></div>
+            <a th:href="@{/search}">Xem tất cả <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="book-grid" th:if="${!#lists.isEmpty(latestBooks)}">
+            <article class="book-card" th:each="book : ${latestBooks}">
+                <a class="book-cover" th:href="@{/book/{id}(id=${book.id})}"><img th:src="${book.imageUrl != null and !#strings.isEmpty(book.imageUrl) ? book.imageUrl : '/images/default.png'}" th:alt="${book.title}"></a>
+                <div class="book-info"><p class="book-author" th:text="${book.author}">Tác giả</p><a class="book-title" th:href="@{/book/{id}(id=${book.id})}" th:text="${book.title}">Tên sách</a><p class="book-price" th:text="${#numbers.formatDecimal(book.price, 0, 'COMMA', 0, 'POINT')} + ' đ'"></p>
+                    <form th:if="${book.quantity != null and book.quantity > 0}" th:action="@{/cart/add}" method="post" class="add-form"><input type="hidden" name="bookId" th:value="${book.id}"><input type="hidden" name="quantity" value="1"><button type="submit">Thêm vào giỏ</button></form>
+                    <span th:if="${book.quantity == null or book.quantity <= 0}" class="stock-out">Tạm hết hàng</span>
+                </div>
+            </article>
+        </div>
+        <p class="empty-state" th:if="${#lists.isEmpty(latestBooks)}">Chưa có sách để hiển thị.</p>
+    </section>
+
+    <section class="content-section category-sections" th:each="section : ${categorySections}">
+        <div class="section-heading">
+            <div><p class="eyebrow">GỢI Ý THEO CHỦ ĐỀ</p><h2 th:text="${section.key.name}">Danh mục</h2></div>
+            <a th:href="@{/category/{id}(id=${section.key.id})}">Xem danh mục <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="book-grid">
+            <article class="book-card" th:each="book : ${section.value}">
+                <a class="book-cover" th:href="@{/book/{id}(id=${book.id})}"><img th:src="${book.imageUrl != null and !#strings.isEmpty(book.imageUrl) ? book.imageUrl : '/images/default.png'}" th:alt="${book.title}"></a>
+                <div class="book-info"><p class="book-author" th:text="${book.author}">Tác giả</p><a class="book-title" th:href="@{/book/{id}(id=${book.id})}" th:text="${book.title}">Tên sách</a><p class="book-price" th:text="${#numbers.formatDecimal(book.price, 0, 'COMMA', 0, 'POINT')} + ' đ'"></p>
+                    <form th:if="${book.quantity != null and book.quantity > 0}" th:action="@{/cart/add}" method="post" class="add-form"><input type="hidden" name="bookId" th:value="${book.id}"><input type="hidden" name="quantity" value="1"><button type="submit">Thêm vào giỏ</button></form>
+                    <span th:if="${book.quantity == null or book.quantity <= 0}" class="stock-out">Tạm hết hàng</span>
+                </div>
+            </article>
+        </div>
+    </section>
+</main>
+<div th:replace="~{fragments/site :: footer}"></div>
+</body>
+</html>

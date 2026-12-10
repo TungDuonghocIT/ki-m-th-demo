@@ -1,0 +1,46 @@
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #f4f6f9;
+    color: #212529;
+}
+
+.bookshop-topbar {
+    background-color: #2c3e50;
+    padding: 0.65rem 0;
+}
+
+.bookshop-brand {
+    background: #fff;
+    color: #2c3e50;
+    font-weight: 800;
+    padding: 0.35rem 0.7rem;
+    border-radius: 6px;
+    text-decoration: none;
+    letter-spacing: 0.5px;
+}
+
+.bookshop-brand span {
+    color: #e67e22;
+}
+
+.bookshop-subnav {
+    background-color: #ffffff;
+    border-bottom: 1px solid #e5e7eb;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+.bookshop-subnav .nav-link {
+    color: #374151;
+    font-weight: 500;
+    padding: 0.65rem 0.9rem;
+}
+
+.bookshop-subnav .nav-link:hover {
+    color: #4f46e5;
+}
+
+.bookshop-footer {
+    background-color: #2c3e50;
+    color: #cbd5e1;
+    margin-top: 3rem;
+}

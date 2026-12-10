@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Khách hàng | BOOKSHOP</title><link rel="stylesheet" th:href="@{/css/header.css}"><link rel="stylesheet" th:href="@{/css/admin.css}"><link rel="stylesheet" th:href="@{/css/app.css}"></head>
+<body><div th:replace="~{fragments/site :: header}"></div><main class="container page-main">
+    <nav th:replace="~{fragments/admin :: nav}"></nav><h1 class="page-title">Khách hàng</h1>
+    <form class="table-search" th:action="@{/admin/customers}" method="get"><input type="search" name="keyword" placeholder="Tìm theo tên, username, email..." th:value="${keyword}"><button class="button button-primary" type="submit">Tìm</button></form>
+    <div class="table-wrap content-section"><table><thead><tr><th>Tên</th><th>Tài khoản</th><th>Email</th><th>Điện thoại</th><th>Địa chỉ</th></tr></thead><tbody>
+        <tr th:each="customer : ${customers}"><td th:text="${customer.fullname}"></td><td th:text="${customer.username}"></td><td th:text="${customer.email}"></td><td th:text="${customer.phone}"></td><td th:text="${customer.address}"></td></tr>
+        <tr th:if="${#lists.isEmpty(customers)}"><td colspan="5">Không tìm thấy khách hàng.</td></tr>
+    </tbody></table></div>
+    <nav class="pagination" th:if="${customerPage.totalPages > 1}"><a th:each="pageNum : ${#numbers.sequence(0, customerPage.totalPages - 1)}" th:href="@{/admin/customers(page=${pageNum},keyword=${keyword})}" th:text="${pageNum + 1}" th:classappend="${pageNum == customerPage.number} ? 'text-link' : ''"></a></nav>
+</main><div th:replace="~{fragments/site :: footer}"></div></body>
+</html>

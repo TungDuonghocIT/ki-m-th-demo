@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<body>
+<header th:fragment="header" class="site-header">
+    <div class="topbar">
+        <div class="container topbar-inner">
+            <a class="brand" th:href="@{/}">BOOK<span>SHOP</span></a>
+            <form class="search-form" th:action="@{/search}" method="get">
+                <input type="search" name="keyword" placeholder="Tìm sách, tác giả..." aria-label="Tìm sách">
+                <button type="submit">Tìm kiếm</button>
+            </form>
+            <nav class="account-links" aria-label="Tài khoản">
+                <a th:if="${session.loggedUser == null}" th:href="@{/auth/login}">Đăng nhập</a>
+                <a th:if="${session.loggedUser == null}" th:href="@{/auth/register}">Đăng ký</a>
+                <a th:if="${session.loggedUser != null}" th:href="@{/order/history}" th:text="${session.loggedUser.fullname}">Tài khoản</a>
+                <a th:if="${session.userRole == 'ADMIN'}" th:href="@{/admin/dashboard}">Quản trị</a>
+                <a th:if="${session.loggedUser != null}" th:href="@{/auth/logout}">Đăng xuất</a>
+                <a class="cart-link" th:href="@{/cart}">Giỏ hàng <span th:text="${cartCount}">0</span></a>
+            </nav>
+        </div>
+    </div>
+    <nav class="category-nav" aria-label="Danh mục sách">
+        <div class="container category-nav-inner">
+            <a th:href="@{/}">Trang chủ</a>
+            <a th:each="category : ${navCategories}" th:href="@{/category/{id}(id=${category.id})}" th:text="${category.name}">Danh mục</a>
+            <a th:if="${session.loggedUser != null}" th:href="@{/order/history}">Đơn hàng</a>
+        </div>
+    </nav>
+</header>
+
+<footer th:fragment="footer" class="site-footer">
+    <div class="container footer-inner">
+        <a class="brand footer-brand" th:href="@{/}">BOOK<span>SHOP</span></a>
+        <p>Không gian dành cho những trang sách bạn yêu.</p>
+    </div>
+</footer>
+</body>
+</html>

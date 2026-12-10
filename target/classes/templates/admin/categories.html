@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Danh mục | BOOKSHOP</title><link rel="stylesheet" th:href="@{/css/header.css}"><link rel="stylesheet" th:href="@{/css/admin.css}"><link rel="stylesheet" th:href="@{/css/app.css}"></head>
+<body><div th:replace="~{fragments/site :: header}"></div><main class="container page-main">
+    <nav th:replace="~{fragments/admin :: nav}"></nav><div class="section-heading"><h1 class="page-title">Danh mục sách</h1><a class="button button-primary" th:href="@{/admin/categories/create}">Thêm danh mục</a></div>
+    <p class="alert success" th:if="${success}" th:text="${success}"></p><p class="alert" th:if="${error}" th:text="${error}"></p>
+    <div class="table-wrap"><table><thead><tr><th>Tên danh mục</th><th>Mô tả</th><th>Thao tác</th></tr></thead><tbody>
+        <tr th:each="category : ${categories}"><td th:text="${category.name}"></td><td th:text="${category.description}"></td><td class="actions"><a th:href="@{/admin/categories/update/{id}(id=${category.id})}">Sửa</a><a th:href="@{/admin/categories/delete/{id}(id=${category.id})}" onclick="return confirm('Xóa danh mục này?')">Xóa</a></td></tr>
+        <tr th:if="${#lists.isEmpty(categories)}"><td colspan="3">Chưa có danh mục.</td></tr>
+    </tbody></table></div>
+</main><div th:replace="~{fragments/site :: footer}"></div></body>
+</html>

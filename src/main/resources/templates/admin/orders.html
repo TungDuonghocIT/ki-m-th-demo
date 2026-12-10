@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Đơn hàng | BOOKSHOP</title><link rel="stylesheet" th:href="@{/css/header.css}"><link rel="stylesheet" th:href="@{/css/admin.css}"><link rel="stylesheet" th:href="@{/css/app.css}"></head>
+<body><div th:replace="~{fragments/site :: header}"></div><main class="container page-main">
+    <nav th:replace="~{fragments/admin :: nav}"></nav><h1 class="page-title">Quản lý đơn hàng</h1>
+    <p class="alert success" th:if="${success}" th:text="${success}"></p><p class="alert" th:if="${error}" th:text="${error}"></p>
+    <div class="table-wrap"><table><thead><tr><th>Mã đơn</th><th>Khách hàng</th><th>Ngày đặt</th><th>Tổng tiền</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody>
+        <tr th:each="order : ${orders}"><td th:text="${'#' + order.id}"></td><td><span th:text="${order.fullname}"></span><br><small th:text="${order.phone}"></small></td><td th:text="${order.orderDate}"></td><td th:text="${#numbers.formatDecimal(order.totalAmount, 0, 'COMMA', 0, 'POINT')} + ' đ'"></td>
+            <td><form class="inline-form" th:action="@{/admin/orders/update-status}" method="post"><input type="hidden" name="orderId" th:value="${order.id}"><select name="status" aria-label="Trạng thái"><option th:each="status : ${statuses}" th:value="${status}" th:text="${status}" th:selected="${status == order.status}"></option></select><button class="button button-secondary" type="submit">Lưu</button></form></td>
+            <td><form th:action="@{/admin/orders/delete/{id}(id=${order.id})}" method="post" onsubmit="return confirm('Xóa đơn hàng này?')"><button class="text-link" type="submit">Xóa</button></form></td>
+        </tr><tr th:if="${#lists.isEmpty(orders)}"><td colspan="6">Chưa có đơn hàng.</td></tr>
+    </tbody></table></div>
+</main><div th:replace="~{fragments/site :: footer}"></div></body>
+</html>

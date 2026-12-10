@@ -1,0 +1,13 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" width="300" height="400" viewBox="0 0 300 400">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#3b82f6"/>
+      <stop offset="100%" stop-color="#1d4ed8"/>
+    </linearGradient>
+  </defs>
+  <rect width="300" height="400" rx="12" fill="url(#g)"/>
+  <rect x="20" y="20" width="260" height="360" rx="8" fill="none" stroke="rgba(255,255,255,0.35)" stroke-width="2"/>
+  <text x="150" y="75" text-anchor="middle" fill="rgba(255,255,255,0.85)" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="bold">BOOKSHOP</text>
+  <text x="150" y="190" text-anchor="middle" fill="#ffffff" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="bold">Quốc Gia Khởi Nghiệp</text>
+  <text x="150" y="235" text-anchor="middle" fill="rgba(255,255,255,0.9)" font-family="Segoe UI, Arial, sans-serif" font-size="15">Dan Senor</text>
+</svg>

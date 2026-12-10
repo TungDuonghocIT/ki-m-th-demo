@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Sách | BOOKSHOP</title><link rel="stylesheet" th:href="@{/css/header.css}"><link rel="stylesheet" th:href="@{/css/admin.css}"><link rel="stylesheet" th:href="@{/css/app.css}"></head>
+<body><div th:replace="~{fragments/site :: header}"></div><main class="container page-main">
+    <nav th:replace="~{fragments/admin :: nav}"></nav><p class="eyebrow">QUẢN LÝ KHO SÁCH</p><h1 class="page-title" th:text="${isEdit} ? 'Cập nhật sách' : 'Thêm sách mới'"></h1>
+    <p class="alert" th:if="${error}" th:text="${error}"></p>
+    <form class="form-panel form-grid" method="post" enctype="multipart/form-data" th:action="${isEdit} ? @{/admin/books/edit/{id}(id=${book.id})} : @{/admin/create}">
+        <div class="field full"><label for="title">Tên sách</label><input id="title" name="title" required th:value="${book.title}"></div>
+        <div class="field"><label for="author">Tác giả</label><input id="author" name="author" required th:value="${book.author}"></div>
+        <div class="field"><label for="categoryId">Danh mục</label><select id="categoryId" name="categoryId" required><option value="">Chọn danh mục</option><option th:each="category : ${allCategories}" th:value="${category.id}" th:text="${category.name}" th:selected="${category.id == selectedCategoryId}"></option></select></div>
+        <div class="field"><label for="price">Giá bán</label><input id="price" name="price" type="number" min="1" step="1" required th:value="${rawPrice}"></div>
+        <div class="field"><label for="quantity">Số lượng</label><input id="quantity" name="quantity" type="number" min="0" step="1" required th:value="${rawQuantity}"></div>
+        <div class="field full"><label for="description">Mô tả</label><textarea id="description" name="description" th:text="${book.description}"></textarea></div>
+        <div class="field full"><label for="imageUrl">Đường dẫn ảnh (tùy chọn)</label><input id="imageUrl" name="imageUrl" th:value="${book.imageUrl}"></div>
+        <div class="field full"><label for="imageFile">Tải ảnh bìa lên (tùy chọn)</label><input id="imageFile" name="imageFile" type="file" accept="image/*"></div>
+        <div class="field full actions"><button class="button button-primary" type="submit">Lưu sách</button><a class="text-link" th:href="@{/admin/books}">Hủy</a></div>
+    </form>
+</main><div th:replace="~{fragments/site :: footer}"></div></body>
+</html>

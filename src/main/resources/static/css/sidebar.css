@@ -1,0 +1,5 @@
+.dropdown-menu-categories {
+    max-height: 400px;
+    overflow-y: auto;
+    min-width: 220px;
+}

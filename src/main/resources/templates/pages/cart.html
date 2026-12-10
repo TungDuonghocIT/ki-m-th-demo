@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Giỏ hàng | BOOKSHOP</title>
+    <link rel="stylesheet" th:href="@{/css/header.css}"><link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div th:replace="~{fragments/site :: header}"></div>
+<main class="container page-main">
+    <h1 class="page-title">Giỏ hàng</h1>
+    <p class="alert" th:if="${warning}" th:text="${warning}"></p><p class="alert" th:if="${error}" th:text="${error}"></p>
+    <div class="table-wrap" th:if="${!#lists.isEmpty(cartItems)}">
+        <table><thead><tr><th>Sản phẩm</th><th>Đơn giá</th><th>Số lượng</th><th>Tạm tính</th><th></th></tr></thead>
+            <tbody><tr th:each="item : ${cartItems}">
+                <td><a class="text-link" th:href="@{/book/{id}(id=${item.bookId})}" th:text="${item.title}">Tên sách</a><br><small th:text="${item.author}">Tác giả</small></td>
+                <td th:text="${#numbers.formatDecimal(item.price, 0, 'COMMA', 0, 'POINT')} + ' đ'"></td>
+                <td><form th:action="@{/cart/update}" method="post" class="inline-form"><input type="hidden" name="bookId" th:value="${item.bookId}"><input type="number" name="quantity" min="1" th:max="${item.maxStock}" th:value="${item.quantity}" aria-label="Số lượng"><button class="button button-secondary" type="submit">Cập nhật</button></form></td>
+                <td th:text="${#numbers.formatDecimal(item.subtotal, 0, 'COMMA', 0, 'POINT')} + ' đ'"></td>
+                <td><form th:action="@{/cart/remove}" method="post"><input type="hidden" name="bookId" th:value="${item.bookId}"><button class="text-link" type="submit">Xóa</button></form></td>
+            </tr></tbody>
+        </table>
+    </div>
+    <div class="panel order-summary" th:if="${!#lists.isEmpty(cartItems)}">
+        <p>Tổng cộng <strong th:text="${#numbers.formatDecimal(cartTotal, 0, 'COMMA', 0, 'POINT')} + ' đ'"></strong></p>
+        <a class="button button-primary" th:href="@{/order/checkout}">Tiến hành đặt hàng</a>
+        <a class="text-link" th:href="@{/}">Tiếp tục mua sách</a>
+    </div>
+    <div class="panel" th:if="${#lists.isEmpty(cartItems)}"><p>Giỏ hàng đang trống.</p><a class="button button-primary" th:href="@{/}">Khám phá sách</a></div>
+</main>
+<div th:replace="~{fragments/site :: footer}"></div>
+</body>
+</html>

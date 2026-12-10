@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Thanh toán | BOOKSHOP</title>
+    <link rel="stylesheet" th:href="@{/css/header.css}"><link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div th:replace="~{fragments/site :: header}"></div>
+<main class="container page-main">
+    <p class="eyebrow">HOÀN TẤT ĐƠN HÀNG</p><h1 class="page-title">Thông tin giao hàng</h1>
+    <p class="alert" th:if="${error}" th:text="${error}"></p>
+    <div class="form-grid">
+        <form class="form-panel" th:action="@{/order/checkout}" method="post">
+            <div class="form-grid">
+                <div class="field full"><label for="fullname">Họ và tên</label><input id="fullname" name="fullname" required th:value="${fullname}"></div>
+                <div class="field full"><label for="phone">Số điện thoại</label><input id="phone" name="phone" required th:value="${phone}"></div>
+                <div class="field full"><label for="address">Địa chỉ nhận hàng</label><textarea id="address" name="address" required th:text="${address}"></textarea></div>
+                <div class="field full"><button class="button button-primary" type="submit">Xác nhận đặt hàng</button></div>
+            </div>
+        </form>
+        <section class="panel">
+            <h2>Đơn hàng của bạn</h2>
+            <p th:each="item : ${cartItems}"><span th:text="${item.title + ' × ' + item.quantity}"></span><strong th:text="${#numbers.formatDecimal(item.subtotal, 0, 'COMMA', 0, 'POINT')} + ' đ'"></strong></p>
+            <hr><p>Tổng thanh toán <strong th:text="${#numbers.formatDecimal(cartTotal, 0, 'COMMA', 0, 'POINT')} + ' đ'"></strong></p>
+        </section>
+    </div>
+</main>
+<div th:replace="~{fragments/site :: footer}"></div>
+</body>
+</html>

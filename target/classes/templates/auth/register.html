@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Đăng ký | BOOKSHOP</title><link rel="stylesheet" th:href="@{/css/header.css}"><link rel="stylesheet" th:href="@{/css/auth.css}"><link rel="stylesheet" th:href="@{/css/app.css}"></head>
+<body>
+<div th:replace="~{fragments/site :: header}"></div>
+<main class="auth-wrap"><section class="auth-card">
+    <p class="eyebrow">GIA NHẬP CỘNG ĐỒNG ĐỌC</p><h1>Tạo tài khoản</h1><p class="alert" th:if="${error}" th:text="${error}"></p>
+    <form th:action="@{/auth/register}" method="post" class="form-grid">
+        <div class="field full"><label for="fullname">Họ và tên</label><input id="fullname" name="fullname" required th:value="${fullname}"></div>
+        <div class="field full"><label for="username">Tên đăng nhập</label><input id="username" name="username" autocomplete="username" required th:value="${username}"></div>
+        <div class="field"><label for="password">Mật khẩu</label><input id="password" type="password" name="password" autocomplete="new-password" required></div>
+        <div class="field"><label for="confirmPassword">Nhập lại mật khẩu</label><input id="confirmPassword" type="password" name="confirmPassword" autocomplete="new-password" required></div>
+        <div class="field"><label for="email">Email</label><input id="email" type="email" name="email" th:value="${email}"></div>
+        <div class="field"><label for="phone">Số điện thoại</label><input id="phone" name="phone" th:value="${phone}"></div>
+        <div class="field full"><label for="address">Địa chỉ</label><textarea id="address" name="address" th:text="${address}"></textarea></div>
+        <div class="field full"><button class="button button-primary" type="submit">Tạo tài khoản</button></div>
+    </form>
+    <p>Đã có tài khoản? <a class="text-link" th:href="@{/auth/login}">Đăng nhập</a></p>
+</section></main>
+<div th:replace="~{fragments/site :: footer}"></div>
+</body>
+</html>

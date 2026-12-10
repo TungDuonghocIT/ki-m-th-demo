@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Đơn hàng của tôi | BOOKSHOP</title><link rel="stylesheet" th:href="@{/css/header.css}"><link rel="stylesheet" th:href="@{/css/app.css}"></head>
+<body>
+<div th:replace="~{fragments/site :: header}"></div>
+<main class="container page-main">
+    <h1 class="page-title">Đơn hàng của tôi</h1>
+    <div class="table-wrap" th:if="${!#lists.isEmpty(orders)}"><table><thead><tr><th>Mã đơn</th><th>Ngày đặt</th><th>Trạng thái</th><th>Tổng tiền</th><th></th></tr></thead>
+        <tbody><tr th:each="order : ${orders}"><td th:text="${'#' + order.id}"></td><td th:text="${order.orderDate}"></td><td><span class="status" th:text="${order.status}"></span></td><td th:text="${#numbers.formatDecimal(order.totalAmount, 0, 'COMMA', 0, 'POINT')} + ' đ'"></td><td><a class="text-link" th:href="@{/order/{id}(id=${order.id})}">Chi tiết</a></td></tr></tbody>
+    </table></div>
+    <div class="panel" th:if="${#lists.isEmpty(orders)}"><p>Bạn chưa có đơn hàng nào.</p><a class="text-link" th:href="@{/}">Tiếp tục mua sách</a></div>
+</main>
+<div th:replace="~{fragments/site :: footer}"></div>
+</body>
+</html>

@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Quản lý sách | BOOKSHOP</title><link rel="stylesheet" th:href="@{/css/header.css}"><link rel="stylesheet" th:href="@{/css/admin.css}"><link rel="stylesheet" th:href="@{/css/app.css}"></head>
+<body><div th:replace="~{fragments/site :: header}"></div><main class="container page-main">
+    <nav th:replace="~{fragments/admin :: nav}"></nav><div class="section-heading"><h1 class="page-title">Quản lý sách</h1><a class="button button-primary" th:href="@{/admin/create}">Thêm sách</a></div>
+    <p class="alert success" th:if="${success}" th:text="${success}"></p><p class="alert" th:if="${error}" th:text="${error}"></p>
+    <div class="table-wrap"><table><thead><tr><th>Sách</th><th>Danh mục</th><th>Giá</th><th>Tồn kho</th><th>Thao tác</th></tr></thead><tbody>
+        <tr th:each="book : ${books}"><td><strong th:text="${book.title}"></strong><br><small th:text="${book.author}"></small></td><td th:text="${book.category != null ? book.category.name : '-'}"></td><td th:text="${#numbers.formatDecimal(book.price, 0, 'COMMA', 0, 'POINT')} + ' đ'"></td><td th:text="${book.quantity}"></td><td class="actions"><a th:href="@{/admin/books/edit/{id}(id=${book.id})}">Sửa</a><a th:href="@{/admin/books/delete/{id}(id=${book.id})}" onclick="return confirm('Xóa sách này?')">Xóa</a></td></tr>
+        <tr th:if="${#lists.isEmpty(books)}"><td colspan="5">Chưa có sách.</td></tr>
+    </tbody></table></div>
+    <nav class="pagination" th:if="${bookPage.totalPages > 1}"><a th:each="pageNum : ${#numbers.sequence(0, bookPage.totalPages - 1)}" th:href="@{/admin/books(page=${pageNum})}" th:text="${pageNum + 1}" th:classappend="${pageNum == bookPage.number} ? 'text-link' : ''"></a></nav>
+</main><div th:replace="~{fragments/site :: footer}"></div></body>
+</html>

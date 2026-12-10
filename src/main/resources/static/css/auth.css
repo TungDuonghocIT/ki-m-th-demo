@@ -1,0 +1,20 @@
+body {
+    background: linear-gradient(135deg, #eef2ff 0%, #e0f2fe 100%);
+}
+
+.auth-card {
+    background: #ffffff;
+    border-radius: 14px;
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.1);
+    padding: 2rem 2.25rem;
+    width: 100%;
+    max-width: 440px;
+}
+
+.auth-card.register-card {
+    max-width: 540px;
+}
+
+.auth-logo-icon {
+    font-size: 2.2rem;
+}

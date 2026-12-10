@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${book.title} + ' | BOOKSHOP'">Chi tiết sách | BOOKSHOP</title>
+    <link rel="stylesheet" th:href="@{/css/header.css}"><link rel="stylesheet" th:href="@{/css/home.css}"><link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div th:replace="~{fragments/site :: header}"></div>
+<main class="container page-main">
+    <div class="book-detail">
+        <img th:src="${book.imageUrl != null and !#strings.isEmpty(book.imageUrl) ? book.imageUrl : '/images/default.png'}" th:alt="${book.title}">
+        <section>
+            <p class="eyebrow" th:text="${book.category != null ? book.category.name : 'SÁCH'}">SÁCH</p>
+            <h1 class="page-title" th:text="${book.title}">Tên sách</h1>
+            <p>Tác giả: <strong th:text="${book.author}">Tác giả</strong></p>
+            <p class="book-price" th:text="${#numbers.formatDecimal(book.price, 0, 'COMMA', 0, 'POINT')} + ' đ'">0 đ</p>
+            <p th:text="${book.description}">Mô tả sách</p>
+            <p th:text="${book.quantity > 0 ? 'Còn ' + book.quantity + ' cuốn' : 'Tạm hết hàng'}">Tình trạng kho</p>
+            <form th:if="${book.quantity != null and book.quantity > 0}" th:action="@{/cart/add}" method="post" class="inline-form">
+                <input type="hidden" name="bookId" th:value="${book.id}">
+                <label for="quantity">Số lượng</label><input id="quantity" type="number" name="quantity" value="1" min="1" th:max="${book.quantity}">
+                <button class="button button-primary" type="submit">Thêm vào giỏ</button>
+            </form>
+        </section>
+    </div>
+    <section class="content-section" th:if="${!#lists.isEmpty(relatedBooks)}">
+        <div class="section-heading"><h2>Có thể bạn cũng thích</h2></div>
+        <div class="book-grid">
+            <article class="book-card" th:each="related : ${relatedBooks}">
+                <a class="book-cover" th:href="@{/book/{id}(id=${related.id})}"><img th:src="${related.imageUrl != null and !#strings.isEmpty(related.imageUrl) ? related.imageUrl : '/images/default.png'}" th:alt="${related.title}"></a>
+                <div class="book-info"><p class="book-author" th:text="${related.author}">Tác giả</p><a class="book-title" th:href="@{/book/{id}(id=${related.id})}" th:text="${related.title}">Tên sách</a><p class="book-price" th:text="${#numbers.formatDecimal(related.price, 0, 'COMMA', 0, 'POINT')} + ' đ'"></p></div>
+            </article>
+        </div>
+    </section>
+</main>
+<div th:replace="~{fragments/site :: footer}"></div>
+</body>
+</html>

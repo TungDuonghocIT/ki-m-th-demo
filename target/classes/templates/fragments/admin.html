@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<body>
+<nav th:fragment="nav" class="admin-nav">
+    <a th:classappend="${activeTab == 'dashboard'} ? 'active' : ''" th:href="@{/admin/dashboard}">Tổng quan</a>
+    <a th:classappend="${activeTab == 'books'} ? 'active' : ''" th:href="@{/admin/books}">Sách</a>
+    <a th:classappend="${activeTab == 'categories'} ? 'active' : ''" th:href="@{/admin/categories}">Danh mục</a>
+    <a th:classappend="${activeTab == 'customers'} ? 'active' : ''" th:href="@{/admin/customers}">Khách hàng</a>
+    <a th:classappend="${activeTab == 'orders'} ? 'active' : ''" th:href="@{/admin/orders}">Đơn hàng</a>
+</nav>
+</body>
+</html>

@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Quản trị | BOOKSHOP</title><link rel="stylesheet" th:href="@{/css/header.css}"><link rel="stylesheet" th:href="@{/css/admin.css}"><link rel="stylesheet" th:href="@{/css/app.css}"></head>
+<body><div th:replace="~{fragments/site :: header}"></div>
+<main class="container page-main"><nav th:replace="~{fragments/admin :: nav}"></nav>
+    <p class="eyebrow">TRUNG TÂM VẬN HÀNH</p><h1 class="page-title">Tổng quan</h1>
+    <section class="stat-grid"><div class="stat-box"><span>Tổng số sách</span><strong th:text="${totalBooks}">0</strong></div><div class="stat-box"><span>Đơn hàng</span><strong th:text="${totalOrders}">0</strong></div><div class="stat-box"><span>Doanh thu thực</span><strong th:text="${#numbers.formatDecimal(totalRevenue, 0, 'COMMA', 0, 'POINT')} + ' đ'">0 đ</strong></div></section>
+    <a class="button button-primary" th:href="@{/admin/export-excel}">Xuất báo cáo Excel</a>
+</main><div th:replace="~{fragments/site :: footer}"></div></body>
+</html>

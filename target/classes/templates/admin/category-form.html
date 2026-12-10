@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Danh mục | BOOKSHOP</title><link rel="stylesheet" th:href="@{/css/header.css}"><link rel="stylesheet" th:href="@{/css/admin.css}"><link rel="stylesheet" th:href="@{/css/app.css}"></head>
+<body><div th:replace="~{fragments/site :: header}"></div><main class="container page-main">
+    <nav th:replace="~{fragments/admin :: nav}"></nav><p class="eyebrow">QUẢN LÝ DANH MỤC</p><h1 class="page-title" th:text="${isEdit} ? 'Cập nhật danh mục' : 'Thêm danh mục'"></h1>
+    <p class="alert" th:if="${error}" th:text="${error}"></p>
+    <form class="form-panel form-grid" method="post" th:action="${isEdit} ? @{/admin/categories/update/{id}(id=${category.id})} : @{/admin/categories/create}">
+        <div class="field full"><label for="name">Tên danh mục</label><input id="name" name="name" required th:value="${category.name}"></div>
+        <div class="field full"><label for="description">Mô tả</label><textarea id="description" name="description" th:text="${category.description}"></textarea></div>
+        <div class="field full actions"><button class="button button-primary" type="submit">Lưu danh mục</button><a class="text-link" th:href="@{/admin/categories}">Hủy</a></div>
+    </form>
+</main><div th:replace="~{fragments/site :: footer}"></div></body>
+</html>
