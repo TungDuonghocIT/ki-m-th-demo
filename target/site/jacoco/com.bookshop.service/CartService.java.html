@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>CartService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">BOOKSHOP</a> &gt; <a href="index.source.html" class="el_package">com.bookshop.service</a> &gt; <span class="el_source">CartService.java</span></div><h1>CartService.java</h1><pre class="source lang-java linenums">package com.bookshop.service;
+
+import com.bookshop.dto.CartItem;
+import com.bookshop.entity.Book;
+import org.springframework.stereotype.Service;
+
+import java.util.Iterator;
+import java.util.List;
+
+/**
+ * Pure session-cart management service handling stock caps, item merging, and totals.
+ */
+@Service
+<span class="fc" id="L14">public class CartService {</span>
+
+    /**
+     * Adds a book to the cart or increments quantity, enforcing available stock.
+     *
+     * @return true if requested quantity exceeded stock and was capped
+     */
+    public boolean addToCart(List&lt;CartItem&gt; cart, Book book, int quantity) {
+<span class="fc bfc" id="L22" title="All 2 branches covered.">        if (cart == null) {</span>
+<span class="fc" id="L23">            throw new IllegalArgumentException(&quot;Giỏ hàng không hợp lệ!&quot;);</span>
+        }
+<span class="fc bfc" id="L25" title="All 2 branches covered.">        if (book == null) {</span>
+<span class="fc" id="L26">            throw new IllegalArgumentException(&quot;Sách không tồn tại!&quot;);</span>
+        }
+<span class="fc bfc" id="L28" title="All 2 branches covered.">        if (quantity &lt;= 0) {</span>
+<span class="fc" id="L29">            throw new IllegalArgumentException(&quot;Số lượng mua phải lớn hơn 0!&quot;);</span>
+        }
+<span class="pc bpc" id="L31" title="1 of 2 branches missed.">        int stock = book.getQuantity() != null ? book.getQuantity() : 0;</span>
+<span class="fc bfc" id="L32" title="All 2 branches covered.">        if (stock &lt;= 0) {</span>
+<span class="fc" id="L33">            throw new IllegalStateException(&quot;Sách '&quot; + book.getTitle() + &quot;' hiện đã hết hàng!&quot;);</span>
+        }
+
+<span class="fc" id="L36">        boolean capped = false;</span>
+<span class="fc bfc" id="L37" title="All 2 branches covered.">        for (CartItem item : cart) {</span>
+<span class="pc bpc" id="L38" title="1 of 2 branches missed.">            if (item.getBookId().equals(book.getId())) {</span>
+<span class="fc" id="L39">                int newQty = item.getQuantity() + quantity;</span>
+<span class="pc bpc" id="L40" title="1 of 2 branches missed.">                if (newQty &gt; stock) {</span>
+<span class="fc" id="L41">                    newQty = stock;</span>
+<span class="fc" id="L42">                    capped = true;</span>
+                }
+<span class="fc" id="L44">                item.setQuantity(newQty);</span>
+<span class="fc" id="L45">                item.setMaxStock(stock);</span>
+<span class="fc" id="L46">                item.setPrice(book.getPrice());</span>
+<span class="fc" id="L47">                return capped;</span>
+            }
+<span class="nc" id="L49">        }</span>
+
+<span class="fc" id="L51">        int finalQty = quantity;</span>
+<span class="pc bpc" id="L52" title="1 of 2 branches missed.">        if (finalQty &gt; stock) {</span>
+<span class="fc" id="L53">            finalQty = stock;</span>
+<span class="fc" id="L54">            capped = true;</span>
+        }
+
+<span class="fc" id="L57">        cart.add(new CartItem(</span>
+<span class="fc" id="L58">                book.getId(),</span>
+<span class="fc" id="L59">                book.getTitle(),</span>
+<span class="fc" id="L60">                book.getAuthor(),</span>
+<span class="fc" id="L61">                book.getImageUrl(),</span>
+<span class="fc" id="L62">                book.getPrice(),</span>
+<span class="fc" id="L63">                finalQty,</span>
+<span class="fc" id="L64">                stock</span>
+        ));
+<span class="fc" id="L66">        return capped;</span>
+    }
+
+    /**
+     * Updates the quantity of an existing cart item; removes it if quantity &lt;= 0.
+     *
+     * @return true if requested quantity exceeded stock and was capped
+     */
+    public boolean updateQuantity(List&lt;CartItem&gt; cart, Long bookId, int quantity, int maxStock) {
+<span class="pc bpc" id="L75" title="1 of 4 branches missed.">        if (cart == null || bookId == null) {</span>
+<span class="fc" id="L76">            return false;</span>
+        }
+<span class="fc" id="L78">        Iterator&lt;CartItem&gt; iterator = cart.iterator();</span>
+<span class="pc bpc" id="L79" title="1 of 2 branches missed.">        while (iterator.hasNext()) {</span>
+<span class="fc" id="L80">            CartItem item = iterator.next();</span>
+<span class="pc bpc" id="L81" title="1 of 2 branches missed.">            if (item.getBookId().equals(bookId)) {</span>
+<span class="fc bfc" id="L82" title="All 2 branches covered.">                if (quantity &lt;= 0) {</span>
+<span class="fc" id="L83">                    iterator.remove();</span>
+<span class="fc" id="L84">                    return false;</span>
+                }
+<span class="fc" id="L86">                item.setMaxStock(maxStock);</span>
+<span class="pc bpc" id="L87" title="1 of 2 branches missed.">                if (quantity &gt; maxStock) {</span>
+<span class="fc" id="L88">                    item.setQuantity(Math.max(1, maxStock));</span>
+<span class="fc" id="L89">                    return true;</span>
+                }
+<span class="nc" id="L91">                item.setQuantity(quantity);</span>
+<span class="nc" id="L92">                return false;</span>
+            }
+<span class="nc" id="L94">        }</span>
+<span class="nc" id="L95">        return false;</span>
+    }
+
+    public void removeItem(List&lt;CartItem&gt; cart, Long bookId) {
+<span class="pc bpc" id="L99" title="2 of 4 branches missed.">        if (cart == null || bookId == null) {</span>
+<span class="nc" id="L100">            return;</span>
+        }
+<span class="fc" id="L102">        cart.removeIf(item -&gt; item.getBookId().equals(bookId));</span>
+<span class="fc" id="L103">    }</span>
+
+    public void clearCart(List&lt;CartItem&gt; cart) {
+<span class="pc bpc" id="L106" title="1 of 2 branches missed.">        if (cart != null) {</span>
+<span class="fc" id="L107">            cart.clear();</span>
+        }
+<span class="fc" id="L109">    }</span>
+
+    public double calculateTotal(List&lt;CartItem&gt; cart) {
+<span class="fc bfc" id="L112" title="All 4 branches covered.">        if (cart == null || cart.isEmpty()) {</span>
+<span class="fc" id="L113">            return 0.0;</span>
+        }
+<span class="fc" id="L115">        double sum = 0.0;</span>
+<span class="fc bfc" id="L116" title="All 2 branches covered.">        for (CartItem item : cart) {</span>
+<span class="fc" id="L117">            sum += item.getSubtotal();</span>
+<span class="fc" id="L118">        }</span>
+<span class="fc" id="L119">        return sum;</span>
+    }
+
+    public int calculateTotalCount(List&lt;CartItem&gt; cart) {
+<span class="fc bfc" id="L123" title="All 4 branches covered.">        if (cart == null || cart.isEmpty()) {</span>
+<span class="fc" id="L124">            return 0;</span>
+        }
+<span class="fc" id="L126">        int total = 0;</span>
+<span class="fc bfc" id="L127" title="All 2 branches covered.">        for (CartItem item : cart) {</span>
+<span class="pc bpc" id="L128" title="1 of 2 branches missed.">            total += item.getQuantity() != null ? item.getQuantity() : 0;</span>
+<span class="fc" id="L129">        }</span>
+<span class="fc" id="L130">        return total;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

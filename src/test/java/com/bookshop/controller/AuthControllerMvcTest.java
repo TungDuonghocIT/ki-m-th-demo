@@ -3,8 +3,9 @@ package com.bookshop.controller;
 import com.bookshop.entity.User;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.mock.web.MockHttpSession;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.test.web.servlet.MockMvc;
 import com.bookshop.repository.UserRepository;
@@ -22,8 +23,8 @@ class AuthControllerMvcTest {
     @Autowired
     private MockMvc mockMvc;
 
-        @Autowired
-        private UserRepository userRepository;
+    @Autowired
+    private UserRepository userRepository;
 
     @Test
     void loginPageRendersAfterSuccessfulRegistrationRedirect() throws Exception {
@@ -33,6 +34,14 @@ class AuthControllerMvcTest {
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("Đăng nhập")))
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("Đăng ký thành công! Hãy đăng nhập.")))
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("name=\"username\"")));
+    }
+
+    @Test
+    void loginPageDoesNotShowSuccessMessageWithoutSuccessFlag() throws Exception {
+        mockMvc.perform(get("/auth/login").param("success", "false"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("auth/login"))
+                .andExpect(model().attributeDoesNotExist("successMessage"));
     }
 
     @Test
@@ -77,6 +86,35 @@ class AuthControllerMvcTest {
     }
 
     @Test
+    void registrationRejectsMissingRequiredFields() throws Exception {
+        mockMvc.perform(post("/auth/register")
+                        .param("username", " ")
+                        .param("password", "secret123")
+                        .param("confirmPassword", "secret123")
+                        .param("fullname", "Reader One"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("auth/register"))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Vui lòng nhập đầy đủ thông tin bắt buộc!")));
+    }
+
+    @Test
+    void registrationRejectsAnExistingUsername() throws Exception {
+        String username = uniqueUsername();
+        userRepository.saveAndFlush(new User(username, "encoded", "Existing Reader",
+                null, null, null, "USER"));
+
+        mockMvc.perform(post("/auth/register")
+                        .param("username", username)
+                        .param("password", "secret123")
+                        .param("confirmPassword", "secret123")
+                        .param("fullname", "New Reader"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("auth/register"))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Tên đăng nhập đã tồn tại!")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("value=\"" + username + "\"")));
+    }
+
+    @Test
     void invalidLoginRendersLoginFormWithError() throws Exception {
         String username = uniqueUsername();
 
@@ -112,7 +150,26 @@ class AuthControllerMvcTest {
                 .andExpect(request().sessionAttribute("userRole", "ADMIN"));
     }
 
-        private String uniqueUsername() {
-                return "test-" + UUID.randomUUID();
-        }
+    @Test
+    void logoutInvalidatesExistingSessionAndRedirectsHome() throws Exception {
+        MockHttpSession session = new MockHttpSession();
+        session.setAttribute("username", uniqueUsername());
+
+        mockMvc.perform(get("/auth/logout").session(session))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/"));
+
+        org.junit.jupiter.api.Assertions.assertTrue(session.isInvalid());
+    }
+
+    @Test
+    void logoutWithoutSessionStillRedirectsHome() throws Exception {
+        mockMvc.perform(get("/auth/logout"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/"));
+    }
+
+    private String uniqueUsername() {
+        return "test-" + UUID.randomUUID();
+    }
 }

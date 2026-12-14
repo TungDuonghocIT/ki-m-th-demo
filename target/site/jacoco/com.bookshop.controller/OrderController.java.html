@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>OrderController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">BOOKSHOP</a> &gt; <a href="index.source.html" class="el_package">com.bookshop.controller</a> &gt; <span class="el_source">OrderController.java</span></div><h1>OrderController.java</h1><pre class="source lang-java linenums">package com.bookshop.controller;
+
+import com.bookshop.dto.CartItem;
+import com.bookshop.entity.Order;
+import com.bookshop.entity.User;
+import com.bookshop.service.CartService;
+import com.bookshop.service.OrderService;
+import jakarta.servlet.http.HttpSession;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+/**
+ * Controller for checkout, order placement, order history, and order detail (UC-08, UC-09).
+ */
+@Controller
+@RequestMapping(&quot;/order&quot;)
+public class OrderController {
+
+    private final OrderService orderService;
+    private final CartService cartService;
+
+<span class="fc" id="L25">    public OrderController(OrderService orderService, CartService cartService) {</span>
+<span class="fc" id="L26">        this.orderService = orderService;</span>
+<span class="fc" id="L27">        this.cartService = cartService;</span>
+<span class="fc" id="L28">    }</span>
+
+    @GetMapping(&quot;/checkout&quot;)
+    @SuppressWarnings(&quot;unchecked&quot;)
+    public String showCheckout(HttpSession session, Model model) {
+<span class="fc" id="L33">        User loggedUser = (User) session.getAttribute(&quot;loggedUser&quot;);</span>
+<span class="fc bfc" id="L34" title="All 2 branches covered.">        if (loggedUser == null) {</span>
+<span class="fc" id="L35">            return &quot;redirect:/auth/login&quot;;</span>
+        }
+<span class="fc" id="L37">        List&lt;CartItem&gt; cart = (List&lt;CartItem&gt;) session.getAttribute(&quot;cart&quot;);</span>
+<span class="pc bpc" id="L38" title="1 of 4 branches missed.">        if (cart == null || cart.isEmpty()) {</span>
+<span class="fc" id="L39">            return &quot;redirect:/cart&quot;;</span>
+        }
+
+<span class="fc" id="L42">        model.addAttribute(&quot;cartItems&quot;, cart);</span>
+<span class="fc" id="L43">        model.addAttribute(&quot;cartTotal&quot;, cartService.calculateTotal(cart));</span>
+<span class="fc" id="L44">        model.addAttribute(&quot;fullname&quot;, loggedUser.getFullname());</span>
+<span class="fc" id="L45">        model.addAttribute(&quot;phone&quot;, loggedUser.getPhone());</span>
+<span class="fc" id="L46">        model.addAttribute(&quot;address&quot;, loggedUser.getAddress());</span>
+<span class="fc" id="L47">        return &quot;pages/checkout&quot;;</span>
+    }
+
+    @PostMapping(&quot;/checkout&quot;)
+    @SuppressWarnings(&quot;unchecked&quot;)
+    public String processCheckout(@RequestParam(required = false) String fullname,
+                                  @RequestParam(required = false) String phone,
+                                  @RequestParam(required = false) String address,
+                                  HttpSession session,
+                                  Model model) {
+<span class="fc" id="L57">        User loggedUser = (User) session.getAttribute(&quot;loggedUser&quot;);</span>
+<span class="pc bpc" id="L58" title="1 of 2 branches missed.">        if (loggedUser == null) {</span>
+<span class="nc" id="L59">            return &quot;redirect:/auth/login&quot;;</span>
+        }
+<span class="fc" id="L61">        List&lt;CartItem&gt; cart = (List&lt;CartItem&gt;) session.getAttribute(&quot;cart&quot;);</span>
+<span class="pc bpc" id="L62" title="2 of 4 branches missed.">        if (cart == null || cart.isEmpty()) {</span>
+<span class="nc" id="L63">            return &quot;redirect:/cart&quot;;</span>
+        }
+
+        try {
+<span class="fc" id="L67">            Order order = orderService.createOrder(loggedUser, cart, fullname, phone, address);</span>
+<span class="fc" id="L68">            cartService.clearCart(cart);</span>
+<span class="fc" id="L69">            session.setAttribute(&quot;cart&quot;, cart);</span>
+<span class="fc" id="L70">            return &quot;redirect:/order/&quot; + order.getId();</span>
+<span class="fc" id="L71">        } catch (IllegalArgumentException | IllegalStateException ex) {</span>
+<span class="fc" id="L72">            model.addAttribute(&quot;error&quot;, ex.getMessage());</span>
+<span class="fc" id="L73">            model.addAttribute(&quot;cartItems&quot;, cart);</span>
+<span class="fc" id="L74">            model.addAttribute(&quot;cartTotal&quot;, cartService.calculateTotal(cart));</span>
+<span class="fc" id="L75">            model.addAttribute(&quot;fullname&quot;, fullname);</span>
+<span class="fc" id="L76">            model.addAttribute(&quot;phone&quot;, phone);</span>
+<span class="fc" id="L77">            model.addAttribute(&quot;address&quot;, address);</span>
+<span class="fc" id="L78">            return &quot;pages/checkout&quot;;</span>
+        }
+    }
+
+    @GetMapping(&quot;/history&quot;)
+    public String orderHistory(HttpSession session, Model model) {
+<span class="fc" id="L84">        User loggedUser = (User) session.getAttribute(&quot;loggedUser&quot;);</span>
+<span class="pc bpc" id="L85" title="1 of 2 branches missed.">        if (loggedUser == null) {</span>
+<span class="fc" id="L86">            return &quot;redirect:/auth/login&quot;;</span>
+        }
+<span class="nc" id="L88">        List&lt;Order&gt; orders = orderService.findByUserId(loggedUser.getId());</span>
+<span class="nc" id="L89">        model.addAttribute(&quot;orders&quot;, orders);</span>
+<span class="nc" id="L90">        return &quot;pages/order-history&quot;;</span>
+    }
+
+    @GetMapping(&quot;/{id}&quot;)
+    public String orderDetail(@PathVariable Long id, HttpSession session, Model model) {
+<span class="fc" id="L95">        User loggedUser = (User) session.getAttribute(&quot;loggedUser&quot;);</span>
+<span class="fc bfc" id="L96" title="All 2 branches covered.">        if (loggedUser == null) {</span>
+<span class="fc" id="L97">            return &quot;redirect:/auth/login&quot;;</span>
+        }
+        try {
+<span class="fc" id="L100">            Order order = orderService.getOrderForUser(id, loggedUser);</span>
+<span class="fc" id="L101">            model.addAttribute(&quot;order&quot;, order);</span>
+<span class="fc" id="L102">            return &quot;pages/order-detail&quot;;</span>
+<span class="fc" id="L103">        } catch (SecurityException ex) {</span>
+<span class="fc" id="L104">            return &quot;redirect:/&quot;;</span>
+        }
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

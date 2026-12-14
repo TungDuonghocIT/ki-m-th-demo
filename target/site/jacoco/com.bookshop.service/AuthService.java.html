@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>AuthService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">BOOKSHOP</a> &gt; <a href="index.source.html" class="el_package">com.bookshop.service</a> &gt; <span class="el_source">AuthService.java</span></div><h1>AuthService.java</h1><pre class="source lang-java linenums">package com.bookshop.service;
+
+import com.bookshop.entity.User;
+import com.bookshop.repository.UserRepository;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+
+/**
+ * Handles user registration and session-based credential authentication.
+ */
+@Service
+public class AuthService {
+
+    private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
+
+<span class="fc" id="L18">    public AuthService(UserRepository userRepository) {</span>
+<span class="fc" id="L19">        this.userRepository = userRepository;</span>
+<span class="fc" id="L20">        this.passwordEncoder = new BCryptPasswordEncoder();</span>
+<span class="fc" id="L21">    }</span>
+
+    /**
+     * Registers a new customer account with default role USER.
+     */
+    public User register(String username,
+                         String password,
+                         String confirmPassword,
+                         String fullname,
+                         String email,
+                         String phone,
+                         String address) {
+<span class="pc bpc" id="L33" title="3 of 8 branches missed.">        if (isBlank(username) || isBlank(password) || isBlank(confirmPassword) || isBlank(fullname)) {</span>
+<span class="fc" id="L34">            throw new IllegalArgumentException(&quot;Vui lòng nhập đầy đủ thông tin bắt buộc!&quot;);</span>
+        }
+
+<span class="fc" id="L37">        String trimmedUsername = username.trim();</span>
+<span class="fc bfc" id="L38" title="All 2 branches covered.">        if (!password.equals(confirmPassword)) {</span>
+<span class="fc" id="L39">            throw new IllegalArgumentException(&quot;Mật khẩu xác nhận không trùng khớp!&quot;);</span>
+        }
+
+<span class="fc bfc" id="L42" title="All 2 branches covered.">        if (userRepository.existsByUsername(trimmedUsername)) {</span>
+<span class="fc" id="L43">            throw new IllegalArgumentException(&quot;Tên đăng nhập đã tồn tại!&quot;);</span>
+        }
+
+<span class="fc" id="L46">        User user = new User();</span>
+<span class="fc" id="L47">        user.setUsername(trimmedUsername);</span>
+<span class="fc" id="L48">        user.setPassword(passwordEncoder.encode(password));</span>
+<span class="fc" id="L49">        user.setFullname(fullname.trim());</span>
+<span class="fc bfc" id="L50" title="All 2 branches covered.">        user.setEmail(email != null ? email.trim() : null);</span>
+<span class="fc bfc" id="L51" title="All 2 branches covered.">        user.setPhone(phone != null ? phone.trim() : null);</span>
+<span class="fc bfc" id="L52" title="All 2 branches covered.">        user.setAddress(address != null ? address.trim() : null);</span>
+<span class="fc" id="L53">        user.setRole(&quot;USER&quot;);</span>
+
+<span class="fc" id="L55">        return userRepository.save(user);</span>
+    }
+
+    /**
+     * Authenticates a user by username and raw password.
+     */
+    public User authenticate(String username, String password) {
+<span class="pc bpc" id="L62" title="1 of 4 branches missed.">        if (isBlank(username) || isBlank(password)) {</span>
+<span class="fc" id="L63">            throw new IllegalArgumentException(&quot;Tên đăng nhập hoặc mật khẩu không đúng!&quot;);</span>
+        }
+
+<span class="fc" id="L66">        User user = userRepository.findByUsername(username.trim())</span>
+<span class="fc" id="L67">                .orElseThrow(() -&gt; new IllegalArgumentException(&quot;Tên đăng nhập hoặc mật khẩu không đúng!&quot;));</span>
+
+<span class="fc bfc" id="L69" title="All 2 branches covered.">        if (!passwordEncoder.matches(password, user.getPassword())) {</span>
+<span class="fc" id="L70">            throw new IllegalArgumentException(&quot;Tên đăng nhập hoặc mật khẩu không đúng!&quot;);</span>
+        }
+
+<span class="fc" id="L73">        return user;</span>
+    }
+
+    private boolean isBlank(String value) {
+<span class="pc bpc" id="L77" title="1 of 4 branches missed.">        return value == null || value.trim().isEmpty();</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

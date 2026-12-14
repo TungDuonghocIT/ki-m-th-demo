@@ -1,0 +1,504 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>AdminController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">BOOKSHOP</a> &gt; <a href="index.source.html" class="el_package">com.bookshop.controller</a> &gt; <span class="el_source">AdminController.java</span></div><h1>AdminController.java</h1><pre class="source lang-java linenums">package com.bookshop.controller;
+
+import com.bookshop.config.AuthInterceptor;
+import com.bookshop.entity.*;
+import com.bookshop.service.*;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
+import org.springframework.data.domain.Page;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import java.util.*;
+
+/**
+ * Controller for all Admin management features (UC-10, UC-11, UC-12, UC-13, UC-14).
+ */
+@Controller
+@RequestMapping(&quot;/admin&quot;)
+public class AdminController {
+
+    private final BookService bookService;
+    private final CategoryService categoryService;
+    private final CustomerService customerService;
+    private final OrderService orderService;
+    private final ExcelExportService excelExportService;
+
+    public AdminController(BookService bookService,
+                           CategoryService categoryService,
+                           CustomerService customerService,
+                           OrderService orderService,
+<span class="fc" id="L38">                           ExcelExportService excelExportService) {</span>
+<span class="fc" id="L39">        this.bookService = bookService;</span>
+<span class="fc" id="L40">        this.categoryService = categoryService;</span>
+<span class="fc" id="L41">        this.customerService = customerService;</span>
+<span class="fc" id="L42">        this.orderService = orderService;</span>
+<span class="fc" id="L43">        this.excelExportService = excelExportService;</span>
+<span class="fc" id="L44">    }</span>
+
+    private boolean checkAdmin(HttpSession session) {
+<span class="fc" id="L47">        return AuthInterceptor.isAdmin(session);</span>
+    }
+
+    private boolean wantsJson(HttpServletRequest request, String format) {
+<span class="pc bpc" id="L51" title="1 of 2 branches missed.">        if (&quot;json&quot;.equalsIgnoreCase(format)) {</span>
+<span class="fc" id="L52">            return true;</span>
+        }
+<span class="nc" id="L54">        String accept = request.getHeader(HttpHeaders.ACCEPT);</span>
+<span class="nc bnc" id="L55" title="All 4 branches missed.">        return accept != null &amp;&amp; accept.contains(MediaType.APPLICATION_JSON_VALUE)</span>
+<span class="nc bnc" id="L56" title="All 2 branches missed.">                &amp;&amp; !accept.contains(MediaType.TEXT_HTML_VALUE);</span>
+    }
+
+    // ==================== UC-14: Dashboard &amp; Excel Export ====================
+
+    @GetMapping({&quot;&quot;, &quot;/&quot;, &quot;/dashboard&quot;})
+    public String dashboard(HttpSession session, Model model) {
+<span class="fc bfc" id="L63" title="All 2 branches covered.">        if (!checkAdmin(session)) {</span>
+<span class="fc" id="L64">            return &quot;redirect:/auth/login&quot;;</span>
+        }
+<span class="fc" id="L66">        model.addAttribute(&quot;activeTab&quot;, &quot;dashboard&quot;);</span>
+<span class="fc" id="L67">        model.addAttribute(&quot;totalBooks&quot;, bookService.countAll());</span>
+<span class="fc" id="L68">        model.addAttribute(&quot;totalOrders&quot;, orderService.countAll());</span>
+<span class="fc" id="L69">        model.addAttribute(&quot;totalRevenue&quot;, orderService.getActualRevenue());</span>
+<span class="fc" id="L70">        return &quot;admin/dashboard&quot;;</span>
+    }
+
+    @GetMapping(&quot;/export-excel&quot;)
+    public Object exportExcel(@RequestParam(required = false) String format,
+                              HttpSession session,
+                              HttpServletRequest request) {
+<span class="pc bpc" id="L77" title="1 of 2 branches missed.">        if (!checkAdmin(session)) {</span>
+<span class="nc" id="L78">            return &quot;redirect:/auth/login&quot;;</span>
+        }
+
+<span class="fc" id="L81">        List&lt;Order&gt; orders = orderService.findAllOrders();</span>
+<span class="fc" id="L82">        double actualRevenue = orderService.getActualRevenue();</span>
+
+<span class="pc bpc" id="L84" title="1 of 2 branches missed.">        if (wantsJson(request, format)) {</span>
+<span class="fc" id="L85">            Map&lt;String, Object&gt; body = new LinkedHashMap&lt;&gt;();</span>
+<span class="fc" id="L86">            body.put(&quot;status&quot;, &quot;SUCCESS&quot;);</span>
+<span class="fc" id="L87">            body.put(&quot;fileName&quot;, &quot;Bao_cao_doanh_thu_BOOKSHOP.xlsx&quot;);</span>
+<span class="fc" id="L88">            body.put(&quot;totalRevenue&quot;, Math.round(actualRevenue));</span>
+<span class="fc" id="L89">            body.put(&quot;excludedCancelledOrders&quot;, true);</span>
+<span class="fc" id="L90">            return ResponseEntity.ok(body);</span>
+        }
+
+<span class="nc" id="L93">        byte[] excelBytes = excelExportService.exportRevenueReport(orders, actualRevenue);</span>
+<span class="nc" id="L94">        HttpHeaders headers = new HttpHeaders();</span>
+<span class="nc" id="L95">        headers.setContentType(MediaType.parseMediaType(</span>
+                &quot;application/vnd.openxmlformats-officedocument.spreadsheetml.sheet&quot;));
+<span class="nc" id="L97">        headers.set(HttpHeaders.CONTENT_DISPOSITION,</span>
+                &quot;attachment; filename=\&quot;Bao_cao_doanh_thu_BOOKSHOP.xlsx\&quot;&quot;);
+<span class="nc" id="L99">        headers.setContentLength(excelBytes.length);</span>
+<span class="nc" id="L100">        return new ResponseEntity&lt;&gt;(excelBytes, headers, HttpStatus.OK);</span>
+    }
+
+    // ==================== UC-10: Category Management ====================
+
+    @GetMapping(&quot;/categories&quot;)
+    public String listCategories(HttpSession session, Model model) {
+<span class="nc bnc" id="L107" title="All 2 branches missed.">        if (!checkAdmin(session)) {</span>
+<span class="nc" id="L108">            return &quot;redirect:/auth/login&quot;;</span>
+        }
+<span class="nc" id="L110">        model.addAttribute(&quot;activeTab&quot;, &quot;categories&quot;);</span>
+<span class="nc" id="L111">        model.addAttribute(&quot;categories&quot;, categoryService.findAll());</span>
+<span class="nc" id="L112">        return &quot;admin/categories&quot;;</span>
+    }
+
+    @GetMapping(&quot;/categories/create&quot;)
+    public String showCreateCategoryForm(HttpSession session, Model model) {
+<span class="nc bnc" id="L117" title="All 2 branches missed.">        if (!checkAdmin(session)) {</span>
+<span class="nc" id="L118">            return &quot;redirect:/auth/login&quot;;</span>
+        }
+<span class="nc" id="L120">        model.addAttribute(&quot;activeTab&quot;, &quot;categories&quot;);</span>
+<span class="nc" id="L121">        model.addAttribute(&quot;category&quot;, new Category());</span>
+<span class="nc" id="L122">        model.addAttribute(&quot;isEdit&quot;, false);</span>
+<span class="nc" id="L123">        return &quot;admin/category-form&quot;;</span>
+    }
+
+    @PostMapping(&quot;/categories/create&quot;)
+    public String createCategory(@RequestParam String name,
+                                 @RequestParam(required = false) String description,
+                                 HttpSession session,
+                                 RedirectAttributes redirectAttributes,
+                                 Model model) {
+<span class="pc bpc" id="L132" title="1 of 2 branches missed.">        if (!checkAdmin(session)) {</span>
+<span class="nc" id="L133">            return &quot;redirect:/auth/login&quot;;</span>
+        }
+        try {
+<span class="fc" id="L136">            Category category = new Category(name, description);</span>
+<span class="fc" id="L137">            categoryService.saveCategory(category);</span>
+<span class="fc" id="L138">            redirectAttributes.addFlashAttribute(&quot;success&quot;, &quot;Thêm danh mục mới thành công!&quot;);</span>
+<span class="fc" id="L139">            return &quot;redirect:/admin/categories&quot;;</span>
+<span class="fc" id="L140">        } catch (IllegalArgumentException ex) {</span>
+<span class="fc" id="L141">            model.addAttribute(&quot;activeTab&quot;, &quot;categories&quot;);</span>
+<span class="fc" id="L142">            model.addAttribute(&quot;error&quot;, ex.getMessage());</span>
+<span class="fc" id="L143">            model.addAttribute(&quot;category&quot;, new Category(name, description));</span>
+<span class="fc" id="L144">            model.addAttribute(&quot;isEdit&quot;, false);</span>
+<span class="fc" id="L145">            return &quot;admin/category-form&quot;;</span>
+        }
+    }
+
+    @GetMapping(&quot;/categories/update/{id}&quot;)
+    public String showUpdateCategoryForm(@PathVariable Long id, HttpSession session, Model model) {
+<span class="nc bnc" id="L151" title="All 2 branches missed.">        if (!checkAdmin(session)) {</span>
+<span class="nc" id="L152">            return &quot;redirect:/auth/login&quot;;</span>
+        }
+<span class="nc" id="L154">        Category category = categoryService.findById(id);</span>
+<span class="nc" id="L155">        model.addAttribute(&quot;activeTab&quot;, &quot;categories&quot;);</span>
+<span class="nc" id="L156">        model.addAttribute(&quot;category&quot;, category);</span>
+<span class="nc" id="L157">        model.addAttribute(&quot;isEdit&quot;, true);</span>
+<span class="nc" id="L158">        return &quot;admin/category-form&quot;;</span>
+    }
+
+    @PostMapping(&quot;/categories/update/{id}&quot;)
+    public String updateCategory(@PathVariable Long id,
+                                 @RequestParam String name,
+                                 @RequestParam(required = false) String description,
+                                 HttpSession session,
+                                 RedirectAttributes redirectAttributes,
+                                 Model model) {
+<span class="nc bnc" id="L168" title="All 2 branches missed.">        if (!checkAdmin(session)) {</span>
+<span class="nc" id="L169">            return &quot;redirect:/auth/login&quot;;</span>
+        }
+<span class="nc" id="L171">        Category existing = categoryService.findById(id);</span>
+        try {
+<span class="nc" id="L173">            existing.setName(name);</span>
+<span class="nc" id="L174">            existing.setDescription(description);</span>
+<span class="nc" id="L175">            categoryService.saveCategory(existing);</span>
+<span class="nc" id="L176">            redirectAttributes.addFlashAttribute(&quot;success&quot;, &quot;Cập nhật danh mục thành công!&quot;);</span>
+<span class="nc" id="L177">            return &quot;redirect:/admin/categories&quot;;</span>
+<span class="nc" id="L178">        } catch (IllegalArgumentException ex) {</span>
+<span class="nc" id="L179">            model.addAttribute(&quot;activeTab&quot;, &quot;categories&quot;);</span>
+<span class="nc" id="L180">            model.addAttribute(&quot;error&quot;, ex.getMessage());</span>
+<span class="nc" id="L181">            model.addAttribute(&quot;category&quot;, existing);</span>
+<span class="nc" id="L182">            model.addAttribute(&quot;isEdit&quot;, true);</span>
+<span class="nc" id="L183">            return &quot;admin/category-form&quot;;</span>
+        }
+    }
+
+    @GetMapping(&quot;/categories/delete/{id}&quot;)
+    public String deleteCategory(@PathVariable Long id,
+                                 HttpSession session,
+                                 RedirectAttributes redirectAttributes) {
+<span class="nc bnc" id="L191" title="All 2 branches missed.">        if (!checkAdmin(session)) {</span>
+<span class="nc" id="L192">            return &quot;redirect:/auth/login&quot;;</span>
+        }
+        try {
+<span class="nc" id="L195">            categoryService.deleteCategory(id);</span>
+<span class="nc" id="L196">            redirectAttributes.addFlashAttribute(&quot;success&quot;, &quot;Xóa danh mục thành công!&quot;);</span>
+<span class="nc" id="L197">        } catch (IllegalStateException ex) {</span>
+<span class="nc" id="L198">            redirectAttributes.addFlashAttribute(&quot;error&quot;, ex.getMessage());</span>
+<span class="nc" id="L199">        }</span>
+<span class="nc" id="L200">        return &quot;redirect:/admin/categories&quot;;</span>
+    }
+
+    // ==================== UC-11: Book Management ====================
+
+    @GetMapping(&quot;/books&quot;)
+    public String listBooks(@RequestParam(defaultValue = &quot;0&quot;) int page,
+                            @RequestParam(defaultValue = &quot;5&quot;) int size,
+                            HttpSession session,
+                            Model model) {
+<span class="nc bnc" id="L210" title="All 2 branches missed.">        if (!checkAdmin(session)) {</span>
+<span class="nc" id="L211">            return &quot;redirect:/auth/login&quot;;</span>
+        }
+<span class="nc" id="L213">        Page&lt;Book&gt; bookPage = bookService.findAllPaginated(page, size);</span>
+<span class="nc" id="L214">        model.addAttribute(&quot;activeTab&quot;, &quot;books&quot;);</span>
+<span class="nc" id="L215">        model.addAttribute(&quot;bookPage&quot;, bookPage);</span>
+<span class="nc" id="L216">        model.addAttribute(&quot;books&quot;, bookPage.getContent());</span>
+<span class="nc" id="L217">        return &quot;admin/books&quot;;</span>
+    }
+
+    @GetMapping(&quot;/create&quot;)
+    public String showCreateBookForm(HttpSession session, Model model) {
+<span class="nc bnc" id="L222" title="All 2 branches missed.">        if (!checkAdmin(session)) {</span>
+<span class="nc" id="L223">            return &quot;redirect:/auth/login&quot;;</span>
+        }
+<span class="nc" id="L225">        model.addAttribute(&quot;activeTab&quot;, &quot;books&quot;);</span>
+<span class="nc" id="L226">        model.addAttribute(&quot;book&quot;, new Book());</span>
+<span class="nc" id="L227">        model.addAttribute(&quot;allCategories&quot;, categoryService.findAll());</span>
+<span class="nc" id="L228">        model.addAttribute(&quot;isEdit&quot;, false);</span>
+<span class="nc" id="L229">        return &quot;admin/book-form&quot;;</span>
+    }
+
+    @PostMapping(&quot;/create&quot;)
+    public String createBookForm(@RequestParam(required = false) String title,
+                                 @RequestParam(required = false) String author,
+                                 @RequestParam(required = false) Long categoryId,
+                                 @RequestParam(required = false) String price,
+                                 @RequestParam(required = false) String quantity,
+                                 @RequestParam(required = false) String description,
+                                 @RequestParam(required = false) String imageUrl,
+                                 @RequestParam(required = false) MultipartFile imageFile,
+                                 HttpSession session,
+                                 RedirectAttributes redirectAttributes,
+                                 Model model) {
+<span class="nc bnc" id="L244" title="All 2 branches missed.">        if (!checkAdmin(session)) {</span>
+<span class="nc" id="L245">            return &quot;redirect:/auth/login&quot;;</span>
+        }
+        try {
+<span class="nc" id="L248">            Double parsedPrice = parsePositiveDouble(price);</span>
+<span class="nc" id="L249">            Integer parsedQuantity = parseInteger(quantity);</span>
+<span class="nc" id="L250">            bookService.saveBook(null, title, author, categoryId, parsedPrice, parsedQuantity, description, imageUrl, imageFile);</span>
+<span class="nc" id="L251">            redirectAttributes.addFlashAttribute(&quot;success&quot;, &quot;Thêm sách mới thành công!&quot;);</span>
+<span class="nc" id="L252">            return &quot;redirect:/admin/books&quot;;</span>
+<span class="nc" id="L253">        } catch (IllegalArgumentException | IllegalStateException ex) {</span>
+<span class="nc" id="L254">            model.addAttribute(&quot;activeTab&quot;, &quot;books&quot;);</span>
+<span class="nc" id="L255">            model.addAttribute(&quot;error&quot;, ex.getMessage());</span>
+<span class="nc" id="L256">            Book draft = new Book();</span>
+<span class="nc" id="L257">            draft.setTitle(title);</span>
+<span class="nc" id="L258">            draft.setAuthor(author);</span>
+<span class="nc" id="L259">            draft.setDescription(description);</span>
+<span class="nc" id="L260">            draft.setImageUrl(imageUrl);</span>
+<span class="nc" id="L261">            model.addAttribute(&quot;book&quot;, draft);</span>
+<span class="nc" id="L262">            model.addAttribute(&quot;rawPrice&quot;, price);</span>
+<span class="nc" id="L263">            model.addAttribute(&quot;rawQuantity&quot;, quantity);</span>
+<span class="nc" id="L264">            model.addAttribute(&quot;selectedCategoryId&quot;, categoryId);</span>
+<span class="nc" id="L265">            model.addAttribute(&quot;allCategories&quot;, categoryService.findAll());</span>
+<span class="nc" id="L266">            model.addAttribute(&quot;isEdit&quot;, false);</span>
+<span class="nc" id="L267">            return &quot;admin/book-form&quot;;</span>
+        }
+    }
+
+    @PostMapping(value = &quot;/create&quot;, consumes = MediaType.APPLICATION_JSON_VALUE)
+    @ResponseBody
+    public ResponseEntity&lt;Map&lt;String, Object&gt;&gt; createBookApi(@RequestBody Map&lt;String, Object&gt; payload,
+                                                             HttpSession session) {
+<span class="fc bfc" id="L275" title="All 2 branches covered.">        if (!checkAdmin(session)) {</span>
+<span class="fc" id="L276">            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)</span>
+<span class="fc" id="L277">                    .body(Map.of(&quot;success&quot;, false, &quot;message&quot;, &quot;Chưa đăng nhập với quyền ADMIN&quot;));</span>
+        }
+        try {
+<span class="pc bpc" id="L280" title="1 of 2 branches missed.">            String title = payload.get(&quot;title&quot;) != null ? payload.get(&quot;title&quot;).toString() : null;</span>
+<span class="fc bfc" id="L281" title="All 2 branches covered.">            String author = payload.get(&quot;author&quot;) != null ? payload.get(&quot;author&quot;).toString() : null;</span>
+<span class="fc bfc" id="L282" title="All 2 branches covered.">            Long categoryId = payload.get(&quot;categoryId&quot;) != null ? Long.valueOf(payload.get(&quot;categoryId&quot;).toString()) : null;</span>
+<span class="pc bpc" id="L283" title="1 of 2 branches missed.">            Double price = payload.get(&quot;price&quot;) != null ? Double.valueOf(payload.get(&quot;price&quot;).toString()) : null;</span>
+<span class="pc bpc" id="L284" title="1 of 2 branches missed.">            Integer quantity = payload.get(&quot;quantity&quot;) != null ? Integer.valueOf(payload.get(&quot;quantity&quot;).toString()) : null;</span>
+<span class="pc bpc" id="L285" title="1 of 2 branches missed.">            String description = payload.get(&quot;description&quot;) != null ? payload.get(&quot;description&quot;).toString() : null;</span>
+<span class="pc bpc" id="L286" title="1 of 2 branches missed.">            String imageUrl = payload.get(&quot;imageUrl&quot;) != null ? payload.get(&quot;imageUrl&quot;).toString() : null;</span>
+
+<span class="fc" id="L288">            Book saved = bookService.saveBook(null, title, author, categoryId, price, quantity, description, imageUrl, null);</span>
+
+<span class="fc" id="L290">            Map&lt;String, Object&gt; data = new LinkedHashMap&lt;&gt;();</span>
+<span class="fc" id="L291">            data.put(&quot;id&quot;, saved.getId());</span>
+<span class="fc" id="L292">            data.put(&quot;title&quot;, saved.getTitle());</span>
+<span class="pc bpc" id="L293" title="1 of 2 branches missed.">            data.put(&quot;category&quot;, saved.getCategory() != null ? saved.getCategory().getName() : null);</span>
+<span class="pc bpc" id="L294" title="1 of 2 branches missed.">            data.put(&quot;price&quot;, saved.getPrice() != null ? Math.round(saved.getPrice()) : 0);</span>
+<span class="fc" id="L295">            data.put(&quot;quantity&quot;, saved.getQuantity());</span>
+
+<span class="fc" id="L297">            Map&lt;String, Object&gt; res = new LinkedHashMap&lt;&gt;();</span>
+<span class="fc" id="L298">            res.put(&quot;success&quot;, true);</span>
+<span class="fc" id="L299">            res.put(&quot;message&quot;, &quot;Thêm sách mới thành công.&quot;);</span>
+<span class="fc" id="L300">            res.put(&quot;data&quot;, data);</span>
+<span class="fc" id="L301">            return ResponseEntity.status(HttpStatus.CREATED).body(res);</span>
+<span class="fc" id="L302">        } catch (IllegalArgumentException | IllegalStateException ex) {</span>
+<span class="fc" id="L303">            return ResponseEntity.badRequest().body(Map.of(&quot;success&quot;, false, &quot;message&quot;, ex.getMessage()));</span>
+        }
+    }
+
+    @GetMapping(&quot;/books/edit/{id}&quot;)
+    public String showEditBookForm(@PathVariable Long id, HttpSession session, Model model) {
+<span class="nc bnc" id="L309" title="All 2 branches missed.">        if (!checkAdmin(session)) {</span>
+<span class="nc" id="L310">            return &quot;redirect:/auth/login&quot;;</span>
+        }
+<span class="nc" id="L312">        Book book = bookService.findById(id);</span>
+<span class="nc" id="L313">        model.addAttribute(&quot;activeTab&quot;, &quot;books&quot;);</span>
+<span class="nc" id="L314">        model.addAttribute(&quot;book&quot;, book);</span>
+<span class="nc bnc" id="L315" title="All 2 branches missed.">        model.addAttribute(&quot;selectedCategoryId&quot;, book.getCategory() != null ? book.getCategory().getId() : null);</span>
+<span class="nc bnc" id="L316" title="All 2 branches missed.">        model.addAttribute(&quot;rawPrice&quot;, book.getPrice() != null ? String.valueOf(Math.round(book.getPrice())) : &quot;&quot;);</span>
+<span class="nc bnc" id="L317" title="All 2 branches missed.">        model.addAttribute(&quot;rawQuantity&quot;, book.getQuantity() != null ? String.valueOf(book.getQuantity()) : &quot;&quot;);</span>
+<span class="nc" id="L318">        model.addAttribute(&quot;allCategories&quot;, categoryService.findAll());</span>
+<span class="nc" id="L319">        model.addAttribute(&quot;isEdit&quot;, true);</span>
+<span class="nc" id="L320">        return &quot;admin/book-form&quot;;</span>
+    }
+
+    @PostMapping(&quot;/books/edit/{id}&quot;)
+    public String updateBook(@PathVariable Long id,
+                             @RequestParam(required = false) String title,
+                             @RequestParam(required = false) String author,
+                             @RequestParam(required = false) Long categoryId,
+                             @RequestParam(required = false) String price,
+                             @RequestParam(required = false) String quantity,
+                             @RequestParam(required = false) String description,
+                             @RequestParam(required = false) String imageUrl,
+                             @RequestParam(required = false) MultipartFile imageFile,
+                             HttpSession session,
+                             RedirectAttributes redirectAttributes,
+                             Model model) {
+<span class="nc bnc" id="L336" title="All 2 branches missed.">        if (!checkAdmin(session)) {</span>
+<span class="nc" id="L337">            return &quot;redirect:/auth/login&quot;;</span>
+        }
+        try {
+<span class="nc" id="L340">            Double parsedPrice = parsePositiveDouble(price);</span>
+<span class="nc" id="L341">            Integer parsedQuantity = parseInteger(quantity);</span>
+<span class="nc" id="L342">            bookService.saveBook(id, title, author, categoryId, parsedPrice, parsedQuantity, description, imageUrl, imageFile);</span>
+<span class="nc" id="L343">            redirectAttributes.addFlashAttribute(&quot;success&quot;, &quot;Cập nhật sách thành công!&quot;);</span>
+<span class="nc" id="L344">            return &quot;redirect:/admin/books&quot;;</span>
+<span class="nc" id="L345">        } catch (IllegalArgumentException | IllegalStateException ex) {</span>
+<span class="nc" id="L346">            Book existing = bookService.findById(id);</span>
+<span class="nc" id="L347">            existing.setTitle(title);</span>
+<span class="nc" id="L348">            existing.setAuthor(author);</span>
+<span class="nc" id="L349">            existing.setDescription(description);</span>
+<span class="nc" id="L350">            model.addAttribute(&quot;activeTab&quot;, &quot;books&quot;);</span>
+<span class="nc" id="L351">            model.addAttribute(&quot;error&quot;, ex.getMessage());</span>
+<span class="nc" id="L352">            model.addAttribute(&quot;book&quot;, existing);</span>
+<span class="nc" id="L353">            model.addAttribute(&quot;rawPrice&quot;, price);</span>
+<span class="nc" id="L354">            model.addAttribute(&quot;rawQuantity&quot;, quantity);</span>
+<span class="nc" id="L355">            model.addAttribute(&quot;selectedCategoryId&quot;, categoryId);</span>
+<span class="nc" id="L356">            model.addAttribute(&quot;allCategories&quot;, categoryService.findAll());</span>
+<span class="nc" id="L357">            model.addAttribute(&quot;isEdit&quot;, true);</span>
+<span class="nc" id="L358">            return &quot;admin/book-form&quot;;</span>
+        }
+    }
+
+    @GetMapping(&quot;/books/delete/{id}&quot;)
+    public String deleteBook(@PathVariable Long id,
+                             HttpSession session,
+                             RedirectAttributes redirectAttributes) {
+<span class="nc bnc" id="L366" title="All 2 branches missed.">        if (!checkAdmin(session)) {</span>
+<span class="nc" id="L367">            return &quot;redirect:/auth/login&quot;;</span>
+        }
+        try {
+<span class="nc" id="L370">            bookService.deleteBook(id);</span>
+<span class="nc" id="L371">            redirectAttributes.addFlashAttribute(&quot;success&quot;, &quot;Xóa sách thành công!&quot;);</span>
+<span class="nc" id="L372">        } catch (IllegalStateException | IllegalArgumentException ex) {</span>
+<span class="nc" id="L373">            redirectAttributes.addFlashAttribute(&quot;error&quot;, ex.getMessage());</span>
+<span class="nc" id="L374">        }</span>
+<span class="nc" id="L375">        return &quot;redirect:/admin/books&quot;;</span>
+    }
+
+    // ==================== UC-12: Customer Management ====================
+
+    @GetMapping(&quot;/customers&quot;)
+    public Object listCustomers(@RequestParam(required = false) String keyword,
+                                @RequestParam(defaultValue = &quot;0&quot;) int page,
+                                @RequestParam(defaultValue = &quot;10&quot;) int size,
+                                @RequestParam(required = false) String format,
+                                HttpSession session,
+                                HttpServletRequest request,
+                                Model model) {
+<span class="pc bpc" id="L388" title="1 of 2 branches missed.">        if (!checkAdmin(session)) {</span>
+<span class="nc" id="L389">            return &quot;redirect:/auth/login&quot;;</span>
+        }
+<span class="fc" id="L391">        Page&lt;User&gt; customerPage = customerService.searchCustomers(keyword, page, size);</span>
+
+<span class="pc bpc" id="L393" title="1 of 2 branches missed.">        if (wantsJson(request, format)) {</span>
+<span class="fc" id="L394">            List&lt;Map&lt;String, Object&gt;&gt; dtoList = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L395" title="All 2 branches covered.">            for (User u : customerPage.getContent()) {</span>
+<span class="fc" id="L396">                Map&lt;String, Object&gt; item = new LinkedHashMap&lt;&gt;();</span>
+<span class="fc" id="L397">                item.put(&quot;id&quot;, u.getId());</span>
+<span class="fc" id="L398">                item.put(&quot;username&quot;, u.getUsername());</span>
+<span class="fc" id="L399">                item.put(&quot;fullname&quot;, u.getFullname());</span>
+<span class="fc" id="L400">                item.put(&quot;email&quot;, u.getEmail());</span>
+<span class="fc" id="L401">                item.put(&quot;phone&quot;, u.getPhone());</span>
+<span class="fc" id="L402">                item.put(&quot;address&quot;, u.getAddress());</span>
+<span class="fc" id="L403">                item.put(&quot;role&quot;, u.getRole());</span>
+<span class="fc" id="L404">                dtoList.add(item);</span>
+<span class="fc" id="L405">            }</span>
+<span class="fc" id="L406">            Map&lt;String, Object&gt; body = new LinkedHashMap&lt;&gt;();</span>
+<span class="fc" id="L407">            body.put(&quot;totalElements&quot;, customerPage.getTotalElements());</span>
+<span class="fc" id="L408">            body.put(&quot;customers&quot;, dtoList);</span>
+<span class="fc" id="L409">            return ResponseEntity.ok(body);</span>
+        }
+
+<span class="nc" id="L412">        model.addAttribute(&quot;activeTab&quot;, &quot;customers&quot;);</span>
+<span class="nc" id="L413">        model.addAttribute(&quot;customerPage&quot;, customerPage);</span>
+<span class="nc" id="L414">        model.addAttribute(&quot;customers&quot;, customerPage.getContent());</span>
+<span class="nc bnc" id="L415" title="All 2 branches missed.">        model.addAttribute(&quot;keyword&quot;, keyword != null ? keyword.trim() : &quot;&quot;);</span>
+<span class="nc" id="L416">        return &quot;admin/customers&quot;;</span>
+    }
+
+    // ==================== UC-13: Order Management ====================
+
+    @GetMapping(&quot;/orders&quot;)
+    public String listOrders(HttpSession session, Model model) {
+<span class="nc bnc" id="L423" title="All 2 branches missed.">        if (!checkAdmin(session)) {</span>
+<span class="nc" id="L424">            return &quot;redirect:/auth/login&quot;;</span>
+        }
+<span class="nc" id="L426">        model.addAttribute(&quot;activeTab&quot;, &quot;orders&quot;);</span>
+<span class="nc" id="L427">        model.addAttribute(&quot;orders&quot;, orderService.findAllOrders());</span>
+<span class="nc" id="L428">        model.addAttribute(&quot;statuses&quot;, OrderStatus.values());</span>
+<span class="nc" id="L429">        return &quot;admin/orders&quot;;</span>
+    }
+
+    @PostMapping(&quot;/orders/update-status&quot;)
+    public Object updateOrderStatus(@RequestParam Long orderId,
+                                    @RequestParam String status,
+                                    @RequestParam(required = false) String format,
+                                    HttpSession session,
+                                    HttpServletRequest request,
+                                    RedirectAttributes redirectAttributes) {
+<span class="pc bpc" id="L439" title="1 of 2 branches missed.">        if (!checkAdmin(session)) {</span>
+<span class="nc" id="L440">            return &quot;redirect:/auth/login&quot;;</span>
+        }
+        try {
+<span class="fc" id="L443">            Order updated = orderService.updateOrderStatus(orderId, status);</span>
+<span class="fc" id="L444">            String msg = &quot;Cập nhật trạng thái đơn hàng #&quot; + updated.getId() + &quot; thành công!&quot;;</span>
+<span class="pc bpc" id="L445" title="1 of 2 branches missed.">            if (wantsJson(request, format)) {</span>
+<span class="fc" id="L446">                Map&lt;String, Object&gt; res = new LinkedHashMap&lt;&gt;();</span>
+<span class="fc" id="L447">                res.put(&quot;success&quot;, true);</span>
+<span class="fc" id="L448">                res.put(&quot;orderId&quot;, updated.getId());</span>
+<span class="fc" id="L449">                res.put(&quot;status&quot;, updated.getStatus().name());</span>
+<span class="fc" id="L450">                res.put(&quot;message&quot;, msg);</span>
+<span class="fc" id="L451">                return ResponseEntity.ok(res);</span>
+            }
+<span class="nc" id="L453">            redirectAttributes.addFlashAttribute(&quot;success&quot;, msg);</span>
+<span class="fc" id="L454">        } catch (IllegalArgumentException ex) {</span>
+<span class="pc bpc" id="L455" title="1 of 2 branches missed.">            if (wantsJson(request, format)) {</span>
+<span class="fc" id="L456">                return ResponseEntity.badRequest().body(Map.of(&quot;success&quot;, false, &quot;message&quot;, ex.getMessage()));</span>
+            }
+<span class="nc" id="L458">            redirectAttributes.addFlashAttribute(&quot;error&quot;, ex.getMessage());</span>
+<span class="nc" id="L459">        }</span>
+<span class="nc" id="L460">        return &quot;redirect:/admin/orders&quot;;</span>
+    }
+
+    @GetMapping(&quot;/orders/delete/{id}&quot;)
+    public String deleteOrderGet(@PathVariable Long id,
+                                 HttpSession session,
+                                 RedirectAttributes redirectAttributes) {
+<span class="nc bnc" id="L467" title="All 2 branches missed.">        if (!checkAdmin(session)) {</span>
+<span class="nc" id="L468">            return &quot;redirect:/auth/login&quot;;</span>
+        }
+<span class="nc" id="L470">        orderService.deleteOrder(id);</span>
+<span class="nc" id="L471">        redirectAttributes.addFlashAttribute(&quot;success&quot;, &quot;Đã xóa đơn hàng #&quot; + id + &quot;!&quot;);</span>
+<span class="nc" id="L472">        return &quot;redirect:/admin/orders&quot;;</span>
+    }
+
+    @PostMapping(&quot;/orders/delete/{id}&quot;)
+    public String deleteOrderPost(@PathVariable Long id,
+                                  HttpSession session,
+                                  RedirectAttributes redirectAttributes) {
+<span class="nc" id="L479">        return deleteOrderGet(id, session, redirectAttributes);</span>
+    }
+
+    private Double parsePositiveDouble(String raw) {
+<span class="nc bnc" id="L483" title="All 4 branches missed.">        if (raw == null || raw.trim().isEmpty()) {</span>
+<span class="nc" id="L484">            throw new IllegalArgumentException(&quot;Giá bán phải lớn hơn 0!&quot;);</span>
+        }
+        try {
+<span class="nc" id="L487">            return Double.parseDouble(raw.trim());</span>
+<span class="nc" id="L488">        } catch (NumberFormatException ex) {</span>
+<span class="nc" id="L489">            throw new IllegalArgumentException(&quot;Giá bán phải là số hợp lệ lớn hơn 0!&quot;);</span>
+        }
+    }
+
+    private Integer parseInteger(String raw) {
+<span class="nc bnc" id="L494" title="All 4 branches missed.">        if (raw == null || raw.trim().isEmpty()) {</span>
+<span class="nc" id="L495">            throw new IllegalArgumentException(&quot;Số lượng không được để trống!&quot;);</span>
+        }
+        try {
+<span class="nc" id="L498">            return Integer.parseInt(raw.trim());</span>
+<span class="nc" id="L499">        } catch (NumberFormatException ex) {</span>
+<span class="nc" id="L500">            throw new IllegalArgumentException(&quot;Số lượng phải là số nguyên hợp lệ!&quot;);</span>
+        }
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

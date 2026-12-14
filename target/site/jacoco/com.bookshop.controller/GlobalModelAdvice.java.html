@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>GlobalModelAdvice.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">BOOKSHOP</a> &gt; <a href="index.source.html" class="el_package">com.bookshop.controller</a> &gt; <span class="el_source">GlobalModelAdvice.java</span></div><h1>GlobalModelAdvice.java</h1><pre class="source lang-java linenums">package com.bookshop.controller;
+
+import com.bookshop.dto.CartItem;
+import com.bookshop.entity.Category;
+import com.bookshop.service.CartService;
+import com.bookshop.service.CategoryService;
+import jakarta.servlet.http.HttpSession;
+import org.springframework.web.bind.annotation.ControllerAdvice;
+import org.springframework.web.bind.annotation.ModelAttribute;
+
+import java.util.List;
+
+/**
+ * Provides shared header navigation categories and cart badge count across views.
+ */
+@ControllerAdvice
+public class GlobalModelAdvice {
+
+    private final CategoryService categoryService;
+    private final CartService cartService;
+
+<span class="fc" id="L22">    public GlobalModelAdvice(CategoryService categoryService, CartService cartService) {</span>
+<span class="fc" id="L23">        this.categoryService = categoryService;</span>
+<span class="fc" id="L24">        this.cartService = cartService;</span>
+<span class="fc" id="L25">    }</span>
+
+    @ModelAttribute(&quot;navCategories&quot;)
+    public List&lt;Category&gt; navCategories() {
+<span class="fc" id="L29">        return categoryService.findAll();</span>
+    }
+
+    @ModelAttribute(&quot;cartCount&quot;)
+    @SuppressWarnings(&quot;unchecked&quot;)
+    public int cartCount(HttpSession session) {
+<span class="pc bpc" id="L35" title="1 of 2 branches missed.">        if (session == null) {</span>
+<span class="nc" id="L36">            return 0;</span>
+        }
+<span class="fc" id="L38">        List&lt;CartItem&gt; cart = (List&lt;CartItem&gt;) session.getAttribute(&quot;cart&quot;);</span>
+<span class="fc" id="L39">        return cartService.calculateTotalCount(cart);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

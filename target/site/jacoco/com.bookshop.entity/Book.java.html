@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Book.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">BOOKSHOP</a> &gt; <a href="index.source.html" class="el_package">com.bookshop.entity</a> &gt; <span class="el_source">Book.java</span></div><h1>Book.java</h1><pre class="source lang-java linenums">package com.bookshop.entity;
+
+import jakarta.persistence.*;
+import java.io.Serializable;
+
+@Entity
+@Table(name = &quot;books&quot;)
+public class Book implements Serializable {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(nullable = false, length = 255)
+    private String title;
+
+    @Column(nullable = false, length = 255)
+    private String author;
+
+    @Column(length = 2000)
+    private String description;
+
+    @Column(nullable = false)
+    private Double price;
+
+    @Column(name = &quot;image_url&quot;, length = 500)
+    private String imageUrl;
+
+    @Column(nullable = false)
+    private Integer quantity;
+
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = &quot;category_id&quot;)
+    private Category category;
+
+<span class="fc" id="L36">    public Book() {</span>
+<span class="fc" id="L37">    }</span>
+
+<span class="fc" id="L39">    public Book(String title, String author, String description, Double price, String imageUrl, Integer quantity, Category category) {</span>
+<span class="fc" id="L40">        this.title = title;</span>
+<span class="fc" id="L41">        this.author = author;</span>
+<span class="fc" id="L42">        this.description = description;</span>
+<span class="fc" id="L43">        this.price = price;</span>
+<span class="fc" id="L44">        this.imageUrl = imageUrl;</span>
+<span class="fc" id="L45">        this.quantity = quantity;</span>
+<span class="fc" id="L46">        this.category = category;</span>
+<span class="fc" id="L47">    }</span>
+
+    public Long getId() {
+<span class="fc" id="L50">        return id;</span>
+    }
+
+    public void setId(Long id) {
+<span class="fc" id="L54">        this.id = id;</span>
+<span class="fc" id="L55">    }</span>
+
+    public String getTitle() {
+<span class="fc" id="L58">        return title;</span>
+    }
+
+    public void setTitle(String title) {
+<span class="fc" id="L62">        this.title = title;</span>
+<span class="fc" id="L63">    }</span>
+
+    public String getAuthor() {
+<span class="fc" id="L66">        return author;</span>
+    }
+
+    public void setAuthor(String author) {
+<span class="fc" id="L70">        this.author = author;</span>
+<span class="fc" id="L71">    }</span>
+
+    public String getDescription() {
+<span class="fc" id="L74">        return description;</span>
+    }
+
+    public void setDescription(String description) {
+<span class="fc" id="L78">        this.description = description;</span>
+<span class="fc" id="L79">    }</span>
+
+    public Double getPrice() {
+<span class="fc" id="L82">        return price;</span>
+    }
+
+    public void setPrice(Double price) {
+<span class="fc" id="L86">        this.price = price;</span>
+<span class="fc" id="L87">    }</span>
+
+    public String getImageUrl() {
+<span class="fc" id="L90">        return imageUrl;</span>
+    }
+
+    public void setImageUrl(String imageUrl) {
+<span class="fc" id="L94">        this.imageUrl = imageUrl;</span>
+<span class="fc" id="L95">    }</span>
+
+    public Integer getQuantity() {
+<span class="fc" id="L98">        return quantity;</span>
+    }
+
+    public void setQuantity(Integer quantity) {
+<span class="fc" id="L102">        this.quantity = quantity;</span>
+<span class="fc" id="L103">    }</span>
+
+    public Category getCategory() {
+<span class="fc" id="L106">        return category;</span>
+    }
+
+    public void setCategory(Category category) {
+<span class="fc" id="L110">        this.category = category;</span>
+<span class="fc" id="L111">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

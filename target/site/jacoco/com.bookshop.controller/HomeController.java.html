@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>HomeController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">BOOKSHOP</a> &gt; <a href="index.source.html" class="el_package">com.bookshop.controller</a> &gt; <span class="el_source">HomeController.java</span></div><h1>HomeController.java</h1><pre class="source lang-java linenums">package com.bookshop.controller;
+
+import com.bookshop.entity.Book;
+import com.bookshop.entity.Category;
+import com.bookshop.service.BookService;
+import com.bookshop.service.CategoryService;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestParam;
+
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * Controller handling homepage, category filtering, and book search (UC-04, UC-05).
+ */
+@Controller
+public class HomeController {
+
+    private final BookService bookService;
+    private final CategoryService categoryService;
+
+<span class="fc" id="L26">    public HomeController(BookService bookService, CategoryService categoryService) {</span>
+<span class="fc" id="L27">        this.bookService = bookService;</span>
+<span class="fc" id="L28">        this.categoryService = categoryService;</span>
+<span class="fc" id="L29">    }</span>
+
+    @GetMapping(&quot;/&quot;)
+    public String home(Model model) {
+<span class="fc" id="L33">        List&lt;Book&gt; latestBooks = bookService.findLatest8();</span>
+<span class="fc" id="L34">        List&lt;Category&gt; categories = categoryService.findAll();</span>
+
+<span class="fc" id="L36">        Map&lt;Category, List&lt;Book&gt;&gt; categorySections = new LinkedHashMap&lt;&gt;();</span>
+<span class="fc bfc" id="L37" title="All 2 branches covered.">        for (Category category : categories) {</span>
+<span class="fc" id="L38">            List&lt;Book&gt; booksInCat = bookService.findTop5ByCategory(category.getId());</span>
+<span class="fc bfc" id="L39" title="All 2 branches covered.">            if (!booksInCat.isEmpty()) {</span>
+<span class="fc" id="L40">                categorySections.put(category, booksInCat);</span>
+            }
+<span class="fc" id="L42">        }</span>
+
+<span class="fc" id="L44">        model.addAttribute(&quot;latestBooks&quot;, latestBooks);</span>
+<span class="fc" id="L45">        model.addAttribute(&quot;categorySections&quot;, categorySections);</span>
+<span class="fc" id="L46">        return &quot;pages/home&quot;;</span>
+    }
+
+    @GetMapping(&quot;/category/{id}&quot;)
+    public String category(@PathVariable Long id, Model model) {
+<span class="fc" id="L51">        Category category = categoryService.findById(id);</span>
+<span class="fc" id="L52">        List&lt;Book&gt; books = bookService.findByCategory(category.getId());</span>
+
+<span class="fc" id="L54">        model.addAttribute(&quot;category&quot;, category);</span>
+<span class="fc" id="L55">        model.addAttribute(&quot;books&quot;, books);</span>
+<span class="fc" id="L56">        return &quot;pages/category&quot;;</span>
+    }
+
+    @GetMapping(&quot;/search&quot;)
+    public String search(@RequestParam(required = false) String keyword, Model model) {
+<span class="fc" id="L61">        List&lt;Book&gt; books = bookService.searchBooks(keyword);</span>
+<span class="fc bfc" id="L62" title="All 2 branches covered.">        String cleanKeyword = keyword != null ? keyword : &quot;&quot;;</span>
+
+<span class="fc" id="L64">        model.addAttribute(&quot;keyword&quot;, cleanKeyword);</span>
+<span class="fc" id="L65">        model.addAttribute(&quot;books&quot;, books);</span>
+<span class="fc" id="L66">        return &quot;pages/search&quot;;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

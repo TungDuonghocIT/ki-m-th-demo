@@ -1,0 +1,190 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>BookService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">BOOKSHOP</a> &gt; <a href="index.source.html" class="el_package">com.bookshop.service</a> &gt; <span class="el_source">BookService.java</span></div><h1>BookService.java</h1><pre class="source lang-java linenums">package com.bookshop.service;
+
+import com.bookshop.entity.Book;
+import com.bookshop.entity.Category;
+import com.bookshop.repository.BookRepository;
+import com.bookshop.repository.CategoryRepository;
+import com.bookshop.repository.OrderItemRepository;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+
+/**
+ * Business service for browsing, searching, validating, and managing books.
+ */
+@Service
+public class BookService {
+
+<span class="fc" id="L29">    private static final Set&lt;String&gt; ALLOWED_IMAGE_EXTENSIONS = Set.of(&quot;.jpg&quot;, &quot;.jpeg&quot;, &quot;.png&quot;, &quot;.webp&quot;);</span>
+
+    private final BookRepository bookRepository;
+    private final CategoryRepository categoryRepository;
+    private final OrderItemRepository orderItemRepository;
+
+<span class="fc" id="L35">    @Value(&quot;${app.upload.dir:./uploads}&quot;)</span>
+    private String uploadDir = &quot;./uploads&quot;;
+
+    public BookService(BookRepository bookRepository,
+                       CategoryRepository categoryRepository,
+<span class="fc" id="L40">                       OrderItemRepository orderItemRepository) {</span>
+<span class="fc" id="L41">        this.bookRepository = bookRepository;</span>
+<span class="fc" id="L42">        this.categoryRepository = categoryRepository;</span>
+<span class="fc" id="L43">        this.orderItemRepository = orderItemRepository;</span>
+<span class="fc" id="L44">    }</span>
+
+    public List&lt;Book&gt; findLatest8() {
+<span class="fc" id="L47">        return bookRepository.findTop8ByOrderByIdDesc();</span>
+    }
+
+    public List&lt;Book&gt; findTop5ByCategory(Long categoryId) {
+<span class="nc" id="L51">        return bookRepository.findTop5ByCategoryIdOrderByIdDesc(categoryId);</span>
+    }
+
+    public List&lt;Book&gt; findByCategory(Long categoryId) {
+<span class="nc" id="L55">        return bookRepository.findByCategoryIdOrderByIdDesc(categoryId);</span>
+    }
+
+    public Book findById(Long id) {
+<span class="fc bfc" id="L59" title="All 2 branches covered.">        if (id == null) {</span>
+<span class="fc" id="L60">            throw new IllegalArgumentException(&quot;Sách không tồn tại: null&quot;);</span>
+        }
+<span class="fc" id="L62">        return bookRepository.findById(id)</span>
+<span class="fc" id="L63">                .orElseThrow(() -&gt; new IllegalArgumentException(&quot;Sách không tồn tại: &quot; + id));</span>
+    }
+
+    public List&lt;Book&gt; findRelatedBooks(Book book) {
+<span class="pc bpc" id="L67" title="1 of 4 branches missed.">        if (book == null || book.getCategory() == null) {</span>
+<span class="fc" id="L68">            return List.of();</span>
+        }
+<span class="fc" id="L70">        return bookRepository.findByCategoryIdAndIdNot(book.getCategory().getId(), book.getId());</span>
+    }
+
+    public List&lt;Book&gt; searchBooks(String keyword) {
+<span class="pc bpc" id="L74" title="1 of 4 branches missed.">        if (keyword == null || keyword.trim().isEmpty()) {</span>
+<span class="fc" id="L75">            return bookRepository.findAllByOrderByIdDesc();</span>
+        }
+<span class="fc" id="L77">        return bookRepository.searchByTitleOrAuthor(keyword.trim());</span>
+    }
+
+    public Page&lt;Book&gt; findAllPaginated(int page, int size) {
+<span class="fc" id="L81">        int safePage = Math.max(0, page);</span>
+<span class="pc bpc" id="L82" title="1 of 2 branches missed.">        int safeSize = size &lt;= 0 ? 5 : size;</span>
+<span class="fc" id="L83">        return bookRepository.findAllByOrderByIdAsc(PageRequest.of(safePage, safeSize));</span>
+    }
+
+    public long countAll() {
+<span class="nc" id="L87">        return bookRepository.count();</span>
+    }
+
+    /**
+     * Validates book attributes and optional image upload, then persists the book.
+     */
+    public Book saveBook(Long existingId,
+                         String title,
+                         String author,
+                         Long categoryId,
+                         Double price,
+                         Integer quantity,
+                         String description,
+                         String imageUrlInput,
+                         MultipartFile imageFile) {
+<span class="fc" id="L102">        String cleanTitle = validateText(title, &quot;Tên sách&quot;, 2, 255);</span>
+<span class="fc" id="L103">        String cleanAuthor = validateText(author, &quot;Tác giả&quot;, 2, 255);</span>
+
+<span class="fc bfc" id="L105" title="All 2 branches covered.">        if (categoryId == null) {</span>
+<span class="fc" id="L106">            throw new IllegalArgumentException(&quot;Vui lòng chọn thể loại sách!&quot;);</span>
+        }
+<span class="fc" id="L108">        Category category = categoryRepository.findById(categoryId)</span>
+<span class="fc" id="L109">                .orElseThrow(() -&gt; new IllegalArgumentException(&quot;Danh mục không tồn tại: &quot; + categoryId));</span>
+
+<span class="pc bpc" id="L111" title="1 of 4 branches missed.">        if (price == null || price &lt;= 0) {</span>
+<span class="fc" id="L112">            throw new IllegalArgumentException(&quot;Giá bán phải lớn hơn 0!&quot;);</span>
+        }
+<span class="pc bpc" id="L114" title="1 of 4 branches missed.">        if (quantity == null || quantity &lt; 0) {</span>
+<span class="fc" id="L115">            throw new IllegalArgumentException(&quot;Số lượng không được nhỏ hơn 0!&quot;);</span>
+        }
+<span class="pc bpc" id="L117" title="2 of 4 branches missed.">        if (description != null &amp;&amp; description.length() &gt; 2000) {</span>
+<span class="nc" id="L118">            throw new IllegalArgumentException(&quot;Mô tả sách tối đa 2000 ký tự!&quot;);</span>
+        }
+
+<span class="pc bpc" id="L121" title="1 of 2 branches missed.">        Book book = existingId != null ? findById(existingId) : new Book();</span>
+<span class="fc" id="L122">        book.setTitle(cleanTitle);</span>
+<span class="fc" id="L123">        book.setAuthor(cleanAuthor);</span>
+<span class="fc" id="L124">        book.setCategory(category);</span>
+<span class="fc" id="L125">        book.setPrice(price);</span>
+<span class="fc" id="L126">        book.setQuantity(quantity);</span>
+<span class="pc bpc" id="L127" title="2 of 4 branches missed.">        book.setDescription(description != null &amp;&amp; !description.trim().isEmpty() ? description.trim() : null);</span>
+
+<span class="pc bpc" id="L129" title="3 of 4 branches missed.">        if (imageFile != null &amp;&amp; !imageFile.isEmpty()) {</span>
+<span class="nc" id="L130">            String storedPath = storeImageFile(imageFile);</span>
+<span class="nc" id="L131">            book.setImageUrl(storedPath);</span>
+<span class="pc bpc" id="L132" title="3 of 4 branches missed.">        } else if (imageUrlInput != null &amp;&amp; !imageUrlInput.trim().isEmpty()) {</span>
+<span class="nc" id="L133">            validateImageExtension(imageUrlInput.trim());</span>
+<span class="nc" id="L134">            book.setImageUrl(imageUrlInput.trim());</span>
+<span class="pc bpc" id="L135" title="1 of 2 branches missed.">        } else if (existingId == null) {</span>
+<span class="fc" id="L136">            book.setImageUrl(null);</span>
+        }
+
+<span class="fc" id="L139">        return bookRepository.save(book);</span>
+    }
+
+    public void deleteBook(Long id) {
+<span class="fc" id="L143">        Book book = findById(id);</span>
+<span class="pc bpc" id="L144" title="1 of 2 branches missed.">        if (orderItemRepository.existsByBookId(book.getId())) {</span>
+<span class="fc" id="L145">            throw new IllegalStateException(&quot;Không thể xóa sách đã có trong đơn hàng!&quot;);</span>
+        }
+<span class="nc" id="L147">        bookRepository.delete(book);</span>
+<span class="nc" id="L148">    }</span>
+
+    private String validateText(String raw, String fieldLabel, int minLen, int maxLen) {
+<span class="pc bpc" id="L151" title="2 of 4 branches missed.">        if (raw == null || raw.trim().isEmpty()) {</span>
+<span class="nc" id="L152">            throw new IllegalArgumentException(&quot;Vui lòng nhập đầy đủ thông tin bắt buộc: &quot; + fieldLabel);</span>
+        }
+<span class="fc" id="L154">        String trimmed = raw.trim();</span>
+<span class="pc bpc" id="L155" title="1 of 4 branches missed.">        if (trimmed.length() &lt; minLen || trimmed.length() &gt; maxLen) {</span>
+<span class="fc" id="L156">            throw new IllegalArgumentException(fieldLabel + &quot; phải có độ dài từ &quot; + minLen + &quot; đến &quot; + maxLen + &quot; ký tự!&quot;);</span>
+        }
+<span class="fc" id="L158">        return trimmed;</span>
+    }
+
+    public void validateImageExtension(String filename) {
+<span class="fc" id="L162">        String lower = filename.toLowerCase();</span>
+<span class="fc" id="L163">        int dotIndex = lower.lastIndexOf('.');</span>
+<span class="pc bpc" id="L164" title="1 of 2 branches missed.">        if (dotIndex &lt; 0) {</span>
+<span class="nc" id="L165">            throw new IllegalArgumentException(&quot;Định dạng tệp hình ảnh không hợp lệ (chỉ chấp nhận .jpg, .jpeg, .png, .webp)!&quot;);</span>
+        }
+<span class="fc" id="L167">        String ext = lower.substring(dotIndex);</span>
+<span class="fc bfc" id="L168" title="All 2 branches covered.">        if (!ALLOWED_IMAGE_EXTENSIONS.contains(ext)) {</span>
+<span class="fc" id="L169">            throw new IllegalArgumentException(&quot;Định dạng tệp hình ảnh không hợp lệ (chỉ chấp nhận .jpg, .jpeg, .png, .webp)!&quot;);</span>
+        }
+<span class="fc" id="L171">    }</span>
+
+    private String storeImageFile(MultipartFile file) {
+<span class="nc bnc" id="L174" title="All 2 branches missed.">        String originalName = file.getOriginalFilename() != null ? file.getOriginalFilename() : &quot;&quot;;</span>
+<span class="nc" id="L175">        validateImageExtension(originalName);</span>
+<span class="nc" id="L176">        String ext = originalName.substring(originalName.lastIndexOf('.')).toLowerCase();</span>
+<span class="nc" id="L177">        String newFileName = UUID.randomUUID() + ext;</span>
+
+        try {
+<span class="nc" id="L180">            Path uploadPath = Paths.get(uploadDir).toAbsolutePath().normalize();</span>
+<span class="nc" id="L181">            Files.createDirectories(uploadPath);</span>
+<span class="nc" id="L182">            Path target = uploadPath.resolve(newFileName);</span>
+<span class="nc" id="L183">            Files.copy(file.getInputStream(), target, StandardCopyOption.REPLACE_EXISTING);</span>
+<span class="nc" id="L184">            return &quot;/uploads/&quot; + newFileName;</span>
+<span class="nc" id="L185">        } catch (IOException ex) {</span>
+<span class="nc" id="L186">            throw new IllegalStateException(&quot;Không thể lưu tệp hình ảnh: &quot; + ex.getMessage(), ex);</span>
+        }
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

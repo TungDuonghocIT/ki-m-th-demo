@@ -1,0 +1,171 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>DataInitializer.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">BOOKSHOP</a> &gt; <a href="index.source.html" class="el_package">com.bookshop.config</a> &gt; <span class="el_source">DataInitializer.java</span></div><h1>DataInitializer.java</h1><pre class="source lang-java linenums">package com.bookshop.config;
+
+import com.bookshop.entity.*;
+import com.bookshop.repository.*;
+import org.springframework.boot.CommandLineRunner;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Component;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+@Component
+public class DataInitializer implements CommandLineRunner {
+
+    private final UserRepository userRepository;
+    private final CategoryRepository categoryRepository;
+    private final BookRepository bookRepository;
+    private final OrderRepository orderRepository;
+<span class="fc" id="L20">    private final PasswordEncoder passwordEncoder = new BCryptPasswordEncoder();</span>
+
+    public DataInitializer(UserRepository userRepository,
+                           CategoryRepository categoryRepository,
+                           BookRepository bookRepository,
+<span class="fc" id="L25">                           OrderRepository orderRepository) {</span>
+<span class="fc" id="L26">        this.userRepository = userRepository;</span>
+<span class="fc" id="L27">        this.categoryRepository = categoryRepository;</span>
+<span class="fc" id="L28">        this.bookRepository = bookRepository;</span>
+<span class="fc" id="L29">        this.orderRepository = orderRepository;</span>
+<span class="fc" id="L30">    }</span>
+
+    @Override
+    public void run(String... args) {
+<span class="pc bpc" id="L34" title="3 of 6 branches missed.">        if (userRepository.count() &gt; 0 || categoryRepository.count() &gt; 0 || bookRepository.count() &gt; 0) {</span>
+<span class="nc" id="L35">            return;</span>
+        }
+
+        // 1. Seed Users
+<span class="fc" id="L39">        User khanh = new User(&quot;khanhnd&quot;, passwordEncoder.encode(&quot;123456&quot;), &quot;Nguyễn Duy Khánh&quot;,</span>
+                &quot;khanhnd@gmail.com&quot;, &quot;0987654321&quot;, &quot;12 Cầu Giấy, Hà Nội&quot;, &quot;USER&quot;);
+<span class="fc" id="L41">        khanh.setCreatedAt(LocalDateTime.of(2026, 9, 15, 9, 0));</span>
+
+<span class="fc" id="L43">        User lanAnh = new User(&quot;lananh&quot;, passwordEncoder.encode(&quot;123456&quot;), &quot;Trần Thị Lan Anh&quot;,</span>
+                &quot;lananh@gmail.com&quot;, &quot;0901234567&quot;, &quot;45 Lê Lợi, Quận 1, TP. HCM&quot;, &quot;USER&quot;);
+<span class="fc" id="L45">        lanAnh.setCreatedAt(LocalDateTime.of(2026, 9, 20, 10, 30));</span>
+
+<span class="fc" id="L47">        User vanAnh = new User(&quot;user&quot;, passwordEncoder.encode(&quot;123456&quot;), &quot;Nguyễn Văn Anh&quot;,</span>
+                &quot;nguyenvananh@gmail.com&quot;, &quot;0912345678&quot;, &quot;Hà Nội&quot;, &quot;USER&quot;);
+<span class="fc" id="L49">        vanAnh.setCreatedAt(LocalDateTime.of(2026, 9, 25, 14, 15));</span>
+
+<span class="fc" id="L51">        User hoangMinh = new User(&quot;minhlh&quot;, passwordEncoder.encode(&quot;123456&quot;), &quot;Lê Hoàng Minh&quot;,</span>
+                &quot;minhlh@gmail.com&quot;, &quot;0911223344&quot;, &quot;88 Nguyễn Trãi, Thanh Xuân, Hà Nội&quot;, &quot;USER&quot;);
+<span class="fc" id="L53">        hoangMinh.setCreatedAt(LocalDateTime.of(2026, 9, 28, 16, 0));</span>
+
+<span class="fc" id="L55">        User phuongThao = new User(&quot;thaopp&quot;, passwordEncoder.encode(&quot;123456&quot;), &quot;Phạm Phương Thảo&quot;,</span>
+                &quot;thaopp@gmail.com&quot;, &quot;0933445566&quot;, &quot;32 Trần Hưng Đạo, Đà Nẵng&quot;, &quot;USER&quot;);
+<span class="fc" id="L57">        phuongThao.setCreatedAt(LocalDateTime.of(2026, 9, 29, 11, 0));</span>
+
+<span class="fc" id="L59">        User admin = new User(&quot;admin&quot;, passwordEncoder.encode(&quot;admin123&quot;), &quot;Quản trị viên BOOKSHOP&quot;,</span>
+                &quot;admin@bookshop.vn&quot;, &quot;0123456789&quot;, &quot;Hà Nội&quot;, &quot;ADMIN&quot;);
+<span class="fc" id="L61">        admin.setCreatedAt(LocalDateTime.of(2026, 9, 1, 8, 0));</span>
+
+<span class="fc" id="L63">        userRepository.saveAll(List.of(khanh, lanAnh, vanAnh, hoangMinh, phuongThao, admin));</span>
+
+        // 2. Seed Categories (IDs 1..5)
+<span class="fc" id="L66">        Category vanHoc = categoryRepository.save(new Category(&quot;Văn học&quot;,</span>
+                &quot;Các tác phẩm văn học kinh điển, tiểu thuyết, truyện ngắn Việt Nam và thế giới.&quot;));
+<span class="fc" id="L68">        Category kinhTe = categoryRepository.save(new Category(&quot;Kinh tế&quot;,</span>
+                &quot;Sách về quản trị kinh doanh, marketing, khởi nghiệp, tài chính và phát triển doanh nghiệp.&quot;));
+<span class="fc" id="L70">        Category kyNang = categoryRepository.save(new Category(&quot;Kỹ năng&quot;,</span>
+                &quot;Sách tự phát triển bản thân, kỹ năng sống, giao tiếp và tư duy.&quot;));
+<span class="fc" id="L72">        Category congNghe = categoryRepository.save(new Category(&quot;Công nghệ&quot;,</span>
+                &quot;Sách về lập trình, trí tuệ nhân tạo, khoa học máy tính và thiết kế.&quot;));
+<span class="fc" id="L74">        Category thieuNhi = categoryRepository.save(new Category(&quot;Thiếu nhi&quot;,</span>
+                &quot;Truyện tranh, truyện ngụ ngôn và sách giáo dục dành cho trẻ em.&quot;));
+
+        // 3. Seed Books (IDs 1..11)
+<span class="fc" id="L78">        Book b1 = new Book(&quot;Đắc Nhân Tâm&quot;, &quot;Dale Carnegie&quot;,</span>
+                &quot;Đắc nhân tâm (được lòng người) là một cuốn sách nhằm tự giúp bản thân bán chạy nhất từ trước đến nay của Dale Carnegie.&quot;,
+<span class="fc" id="L80">                86000.0, &quot;/images/covers/dac-nhan-tam.svg&quot;, 50, kyNang);</span>
+
+<span class="fc" id="L82">        Book b2 = new Book(&quot;Nhà Giả Kim&quot;, &quot;Paulo Coelho&quot;,</span>
+                &quot;Tiểu thuyết kinh điển về hành trình theo đuổi ước mơ và lắng nghe tiếng gọi của trái tim.&quot;,
+<span class="fc" id="L84">                79000.0, &quot;/images/covers/nha-gia-kim.svg&quot;, 12, vanHoc);</span>
+
+<span class="fc" id="L86">        Book b3 = new Book(&quot;Tư Duy Nhanh Và Chậm&quot;, &quot;Daniel Kahneman&quot;,</span>
+                &quot;Khám phá hai hệ thống tư duy chi phối mọi quyết định trong cuộc sống và công việc.&quot;,
+<span class="fc" id="L88">                150000.0, &quot;/images/covers/tu-duy-nhanh-cham.svg&quot;, 30, kyNang);</span>
+
+<span class="fc" id="L90">        Book b4 = new Book(&quot;Tôi Thấy Hoa Vàng Trên Cỏ Xanh&quot;, &quot;Nguyễn Nhật Ánh&quot;,</span>
+                &quot;Câu chuyện tuổi thơ trong trẻo, giàu cảm xúc tại một làng quê nghèo Việt Nam.&quot;,
+<span class="fc" id="L92">                125000.0, &quot;/images/covers/hoa-vang-co-xanh.svg&quot;, 0, vanHoc);</span>
+
+        // b5 has null description intentionally for TC-DTL-03
+<span class="fc" id="L95">        Book b5 = new Book(&quot;Clean Code&quot;, &quot;Robert C. Martin&quot;,</span>
+                null,
+<span class="fc" id="L97">                350000.0, &quot;/images/covers/clean-code.svg&quot;, 25, congNghe);</span>
+
+<span class="fc" id="L99">        Book b6 = new Book(&quot;Cha Giàu Cha Nghèo&quot;, &quot;Robert Kiyosaki&quot;,</span>
+                &quot;Những bài học tài chính cá nhân và tư duy đầu tư giúp thay đổi cách nhìn về tiền bạc.&quot;,
+<span class="fc" id="L101">                99000.0, &quot;/images/covers/cha-giau-cha-ngheo.svg&quot;, 40, kinhTe);</span>
+
+<span class="fc" id="L103">        Book b7 = new Book(&quot;Quốc Gia Khởi Nghiệp&quot;, &quot;Dan Senor&quot;,</span>
+                &quot;Câu chuyện về nền kinh tế đổi mới sáng tạo và tinh thần khởi nghiệp tại Israel.&quot;,
+<span class="fc" id="L105">                119000.0, &quot;/images/covers/quoc-gia-khoi-nghiep.svg&quot;, 35, kinhTe);</span>
+
+<span class="fc" id="L107">        Book b8 = new Book(&quot;Dế Mèn Phiêu Lưu Ký&quot;, &quot;Tô Hoài&quot;,</span>
+                &quot;Tác phẩm văn học thiếu nhi kinh điển của nhà văn Tô Hoài kể về chuyến phiêu lưu đầy thú vị của chú Dế Mèn.&quot;,
+<span class="fc" id="L109">                55000.0, &quot;/images/covers/de-men.svg&quot;, 60, thieuNhi);</span>
+
+<span class="fc" id="L111">        Book b9 = new Book(&quot;Mắt Biếc&quot;, &quot;Nguyễn Nhật Ánh&quot;,</span>
+                &quot;Mối tình đơn phương sâu lắng của chàng trai Ngạn dành cho cô bạn thuở nhỏ Hà Lan.&quot;,
+<span class="fc" id="L113">                110000.0, &quot;/images/covers/mat-biec.svg&quot;, 20, vanHoc);</span>
+
+<span class="fc" id="L115">        Book b10 = new Book(&quot;Lược Sử Loài Người&quot;, &quot;Yuval Noah Harari&quot;,</span>
+                &quot;Bức tranh toàn cảnh về lịch sử tiến hóa, nhận thức và văn minh của nhân loại.&quot;,
+<span class="fc" id="L117">                185000.0, &quot;/images/covers/sapiens.svg&quot;, 28, kyNang);</span>
+
+        // b11 has null imageUrl intentionally for TC-DTL-04
+<span class="fc" id="L120">        Book b11 = new Book(&quot;Cấu trúc dữ liệu và giải thuật&quot;, &quot;Nguyễn Văn Nguyên&quot;,</span>
+                &quot;Giáo trình nền tảng về cấu trúc dữ liệu, giải thuật và đánh giá độ phức tạp.&quot;,
+<span class="fc" id="L122">                100000.0, null, 1, congNghe);</span>
+
+<span class="fc" id="L124">        bookRepository.saveAll(List.of(b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11));</span>
+
+        // 4. Seed 4 Orders matching Dashboard KPIs (Total orders = 4, Actual Revenue = 667,000 đ)
+<span class="fc" id="L127">        Order o1 = new Order();</span>
+<span class="fc" id="L128">        o1.setUser(khanh);</span>
+<span class="fc" id="L129">        o1.setOrderDate(LocalDateTime.of(2026, 10, 3, 10, 30));</span>
+<span class="fc" id="L130">        o1.setStatus(OrderStatus.PENDING);</span>
+<span class="fc" id="L131">        o1.setFullname(&quot;Nguyễn Duy Khánh&quot;);</span>
+<span class="fc" id="L132">        o1.setPhone(&quot;0987654321&quot;);</span>
+<span class="fc" id="L133">        o1.setAddress(&quot;12 Cầu Giấy, Hà Nội&quot;);</span>
+<span class="fc" id="L134">        o1.addItem(new OrderItem(o1, b1, 2, 86000.0));</span>
+<span class="fc" id="L135">        o1.setTotalAmount(172000.0);</span>
+
+<span class="fc" id="L137">        Order o2 = new Order();</span>
+<span class="fc" id="L138">        o2.setUser(lanAnh);</span>
+<span class="fc" id="L139">        o2.setOrderDate(LocalDateTime.of(2026, 10, 2, 15, 45));</span>
+<span class="fc" id="L140">        o2.setStatus(OrderStatus.SHIPPING);</span>
+<span class="fc" id="L141">        o2.setFullname(&quot;Trần Thị Lan Anh&quot;);</span>
+<span class="fc" id="L142">        o2.setPhone(&quot;0901234567&quot;);</span>
+<span class="fc" id="L143">        o2.setAddress(&quot;45 Lê Lợi, Quận 1, TP. HCM&quot;);</span>
+<span class="fc" id="L144">        o2.addItem(new OrderItem(o2, b9, 1, 110000.0));</span>
+<span class="fc" id="L145">        o2.addItem(new OrderItem(o2, b11, 2, 100000.0));</span>
+<span class="fc" id="L146">        o2.setTotalAmount(310000.0);</span>
+
+<span class="fc" id="L148">        Order o3 = new Order();</span>
+<span class="fc" id="L149">        o3.setUser(hoangMinh);</span>
+<span class="fc" id="L150">        o3.setOrderDate(LocalDateTime.of(2026, 10, 1, 9, 15));</span>
+<span class="fc" id="L151">        o3.setStatus(OrderStatus.COMPLETED);</span>
+<span class="fc" id="L152">        o3.setFullname(&quot;Lê Hoàng Minh&quot;);</span>
+<span class="fc" id="L153">        o3.setPhone(&quot;0911223344&quot;);</span>
+<span class="fc" id="L154">        o3.setAddress(&quot;88 Nguyễn Trãi, Thanh Xuân, Hà Nội&quot;);</span>
+<span class="fc" id="L155">        o3.addItem(new OrderItem(o3, b10, 1, 185000.0));</span>
+<span class="fc" id="L156">        o3.setTotalAmount(185000.0);</span>
+
+<span class="fc" id="L158">        Order o4 = new Order();</span>
+<span class="fc" id="L159">        o4.setUser(phuongThao);</span>
+<span class="fc" id="L160">        o4.setOrderDate(LocalDateTime.of(2026, 9, 30, 18, 20));</span>
+<span class="fc" id="L161">        o4.setStatus(OrderStatus.CANCELLED);</span>
+<span class="fc" id="L162">        o4.setFullname(&quot;Phạm Phương Thảo&quot;);</span>
+<span class="fc" id="L163">        o4.setPhone(&quot;0933445566&quot;);</span>
+<span class="fc" id="L164">        o4.setAddress(&quot;32 Trần Hưng Đạo, Đà Nẵng&quot;);</span>
+<span class="fc" id="L165">        o4.addItem(new OrderItem(o4, b4, 1, 125000.0));</span>
+<span class="fc" id="L166">        o4.setTotalAmount(125000.0);</span>
+
+<span class="fc" id="L168">        orderRepository.saveAll(List.of(o1, o2, o3, o4));</span>
+<span class="fc" id="L169">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

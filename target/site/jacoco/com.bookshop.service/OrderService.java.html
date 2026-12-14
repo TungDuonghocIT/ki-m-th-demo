@@ -1,0 +1,174 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>OrderService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">BOOKSHOP</a> &gt; <a href="index.source.html" class="el_package">com.bookshop.service</a> &gt; <span class="el_source">OrderService.java</span></div><h1>OrderService.java</h1><pre class="source lang-java linenums">package com.bookshop.service;
+
+import com.bookshop.dto.CartItem;
+import com.bookshop.entity.*;
+import com.bookshop.repository.BookRepository;
+import com.bookshop.repository.OrderRepository;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.regex.Pattern;
+
+/**
+ * Transactional service for order creation, ownership checks, status updates, and revenue calculation.
+ */
+@Service
+public class OrderService {
+
+<span class="fc" id="L20">    private static final Pattern PHONE_PATTERN = Pattern.compile(&quot;^[0-9+\\-\\s]{8,15}$&quot;);</span>
+
+    private final OrderRepository orderRepository;
+    private final BookRepository bookRepository;
+
+<span class="fc" id="L25">    public OrderService(OrderRepository orderRepository, BookRepository bookRepository) {</span>
+<span class="fc" id="L26">        this.orderRepository = orderRepository;</span>
+<span class="fc" id="L27">        this.bookRepository = bookRepository;</span>
+<span class="fc" id="L28">    }</span>
+
+    /**
+     * Validates shipping details and stock, creates an order in PENDING state, and deducts inventory.
+     */
+    @Transactional
+    public Order createOrder(User user,
+                             List&lt;CartItem&gt; cart,
+                             String fullname,
+                             String phone,
+                             String address) {
+<span class="pc bpc" id="L39" title="1 of 4 branches missed.">        if (user == null || user.getId() == null) {</span>
+<span class="fc" id="L40">            throw new IllegalStateException(&quot;Vui lòng đăng nhập để đặt hàng!&quot;);</span>
+        }
+<span class="pc bpc" id="L42" title="1 of 4 branches missed.">        if (cart == null || cart.isEmpty()) {</span>
+<span class="fc" id="L43">            throw new IllegalArgumentException(&quot;Giỏ hàng của bạn đang trống!&quot;);</span>
+        }
+<span class="pc bpc" id="L45" title="2 of 6 branches missed.">        if (isBlank(fullname) || isBlank(phone) || isBlank(address)) {</span>
+<span class="fc" id="L46">            throw new IllegalArgumentException(&quot;Vui lòng nhập đầy đủ họ tên, số điện thoại và địa chỉ giao hàng!&quot;);</span>
+        }
+<span class="fc" id="L48">        String trimmedPhone = phone.trim();</span>
+<span class="fc bfc" id="L49" title="All 2 branches covered.">        if (!PHONE_PATTERN.matcher(trimmedPhone).matches()) {</span>
+<span class="fc" id="L50">            throw new IllegalArgumentException(&quot;Số điện thoại không hợp lệ!&quot;);</span>
+        }
+
+<span class="fc" id="L53">        Order order = new Order();</span>
+<span class="fc" id="L54">        order.setUser(user);</span>
+<span class="fc" id="L55">        order.setOrderDate(LocalDateTime.now());</span>
+<span class="fc" id="L56">        order.setStatus(OrderStatus.PENDING);</span>
+<span class="fc" id="L57">        order.setFullname(fullname.trim());</span>
+<span class="fc" id="L58">        order.setPhone(trimmedPhone);</span>
+<span class="fc" id="L59">        order.setAddress(address.trim());</span>
+
+<span class="fc" id="L61">        double totalAmount = 0.0;</span>
+<span class="fc bfc" id="L62" title="All 2 branches covered.">        for (CartItem cartItem : cart) {</span>
+<span class="fc" id="L63">            Book book = bookRepository.findById(cartItem.getBookId())</span>
+<span class="fc" id="L64">                    .orElseThrow(() -&gt; new IllegalArgumentException(&quot;Sách không tồn tại: &quot; + cartItem.getBookId()));</span>
+
+<span class="pc bpc" id="L66" title="1 of 2 branches missed.">            int qty = cartItem.getQuantity() != null ? cartItem.getQuantity() : 0;</span>
+<span class="pc bpc" id="L67" title="1 of 2 branches missed.">            if (qty &lt;= 0) {</span>
+<span class="nc" id="L68">                throw new IllegalArgumentException(&quot;Số lượng sách đặt mua không hợp lệ!&quot;);</span>
+            }
+<span class="pc bpc" id="L70" title="1 of 4 branches missed.">            if (book.getQuantity() == null || book.getQuantity() &lt; qty) {</span>
+<span class="fc" id="L71">                throw new IllegalStateException(&quot;Sách '&quot; + book.getTitle() + &quot;' chỉ còn &quot;</span>
+<span class="pc bpc" id="L72" title="1 of 2 branches missed.">                        + (book.getQuantity() != null ? book.getQuantity() : 0) + &quot; cuốn!&quot;);</span>
+            }
+
+<span class="fc" id="L75">            book.setQuantity(book.getQuantity() - qty);</span>
+<span class="fc" id="L76">            bookRepository.save(book);</span>
+
+<span class="fc" id="L78">            double unitPrice = book.getPrice();</span>
+<span class="fc" id="L79">            order.addItem(new OrderItem(order, book, qty, unitPrice));</span>
+<span class="fc" id="L80">            totalAmount += unitPrice * qty;</span>
+<span class="fc" id="L81">        }</span>
+
+<span class="fc" id="L83">        order.setTotalAmount(totalAmount);</span>
+<span class="fc" id="L84">        return orderRepository.save(order);</span>
+    }
+
+    public List&lt;Order&gt; findByUserId(Long userId) {
+<span class="nc" id="L88">        return orderRepository.findByUserIdOrderByOrderDateDesc(userId);</span>
+    }
+
+    public List&lt;Order&gt; findAllOrders() {
+<span class="nc" id="L92">        return orderRepository.findAllByOrderByOrderDateDesc();</span>
+    }
+
+    public Order findById(Long id) {
+<span class="pc bpc" id="L96" title="1 of 2 branches missed.">        if (id == null) {</span>
+<span class="nc" id="L97">            throw new IllegalArgumentException(&quot;Đơn hàng không tồn tại: null&quot;);</span>
+        }
+<span class="fc" id="L99">        return orderRepository.findById(id)</span>
+<span class="pc" id="L100">                .orElseThrow(() -&gt; new IllegalArgumentException(&quot;Đơn hàng không tồn tại: &quot; + id));</span>
+    }
+
+    /**
+     * Enforces data isolation: only the order owner or an ADMIN can view order details.
+     */
+    public Order getOrderForUser(Long orderId, User currentUser) {
+<span class="fc bfc" id="L107" title="All 2 branches covered.">        if (currentUser == null) {</span>
+<span class="fc" id="L108">            throw new SecurityException(&quot;Chưa đăng nhập!&quot;);</span>
+        }
+<span class="fc" id="L110">        Order order = findById(orderId);</span>
+<span class="pc bpc" id="L111" title="1 of 4 branches missed.">        boolean isOwner = order.getUser() != null &amp;&amp; order.getUser().getId().equals(currentUser.getId());</span>
+<span class="fc" id="L112">        boolean isAdmin = &quot;ADMIN&quot;.equals(currentUser.getRole());</span>
+<span class="fc bfc" id="L113" title="All 4 branches covered.">        if (!isOwner &amp;&amp; !isAdmin) {</span>
+<span class="fc" id="L114">            throw new SecurityException(&quot;Bạn không có quyền xem đơn hàng này!&quot;);</span>
+        }
+<span class="fc" id="L116">        return order;</span>
+    }
+
+    /**
+     * Updates order status using one of the 4 allowed OrderStatus enum values.
+     */
+    @Transactional
+    public Order updateOrderStatus(Long orderId, String statusValue) {
+<span class="pc bpc" id="L124" title="1 of 2 branches missed.">        if (isBlank(statusValue)) {</span>
+<span class="nc" id="L125">            throw new IllegalArgumentException(&quot;Trạng thái đơn hàng không hợp lệ!&quot;);</span>
+        }
+        OrderStatus newStatus;
+        try {
+<span class="fc" id="L129">            newStatus = OrderStatus.valueOf(statusValue.trim().toUpperCase());</span>
+<span class="fc" id="L130">        } catch (IllegalArgumentException ex) {</span>
+<span class="fc" id="L131">            throw new IllegalArgumentException(&quot;Trạng thái đơn hàng không hợp lệ: &quot; + statusValue);</span>
+<span class="fc" id="L132">        }</span>
+
+<span class="fc" id="L134">        Order order = findById(orderId);</span>
+<span class="fc" id="L135">        order.setStatus(newStatus);</span>
+<span class="fc" id="L136">        return orderRepository.save(order);</span>
+    }
+
+    @Transactional
+    public void deleteOrder(Long orderId) {
+<span class="nc" id="L141">        Order order = findById(orderId);</span>
+<span class="nc" id="L142">        orderRepository.delete(order);</span>
+<span class="nc" id="L143">    }</span>
+
+    public long countAll() {
+<span class="nc" id="L146">        return orderRepository.count();</span>
+    }
+
+    /**
+     * Calculates actual revenue by excluding CANCELLED orders.
+     */
+    public double getActualRevenue() {
+<span class="fc" id="L153">        Double revenue = orderRepository.calculateActualRevenue();</span>
+<span class="pc bpc" id="L154" title="1 of 2 branches missed.">        return revenue != null ? revenue : 0.0;</span>
+    }
+
+    public double calculateActualRevenueFromList(List&lt;Order&gt; orders) {
+<span class="pc bpc" id="L158" title="1 of 4 branches missed.">        if (orders == null || orders.isEmpty()) {</span>
+<span class="fc" id="L159">            return 0.0;</span>
+        }
+<span class="fc" id="L161">        double sum = 0.0;</span>
+<span class="fc bfc" id="L162" title="All 2 branches covered.">        for (Order order : orders) {</span>
+<span class="fc bfc" id="L163" title="All 4 branches covered.">            if (order.getStatus() != OrderStatus.CANCELLED &amp;&amp; order.getTotalAmount() != null) {</span>
+<span class="fc" id="L164">                sum += order.getTotalAmount();</span>
+            }
+<span class="fc" id="L166">        }</span>
+<span class="fc" id="L167">        return sum;</span>
+    }
+
+    private boolean isBlank(String value) {
+<span class="pc bpc" id="L171" title="1 of 4 branches missed.">        return value == null || value.trim().isEmpty();</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>
